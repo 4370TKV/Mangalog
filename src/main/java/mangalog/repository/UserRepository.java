@@ -46,10 +46,11 @@ public class UserRepository {
 		return users.get(0);
 	}
 
-	// Сохраняет нового пользователя. id и created_at база заполнит сама
-	public void save(String username, String passwordHash) {
-		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)";
-		jdbcTemplate.update(sql, username, passwordHash);
+	// Метод возвращает false, если в таблице уже есть такой логин
+	public boolean save(String username, String passwordHash) {
+		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?) "
+				+ "ON CONFLICT (username) DO NOTHING";
+		return jdbcTemplate.update(sql, username, passwordHash) == 1;
 	}
 
 }

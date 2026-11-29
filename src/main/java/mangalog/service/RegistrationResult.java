@@ -1,8 +1,10 @@
 package mangalog.service;
 
-// окончание регистрации
+// результат регистрации
 public enum RegistrationResult {
-	OK,       // пользователь создан
-	TAKEN,    // такой логин уже есть
-	INVALID   // пустой логин или пароль, слишком длинный логин или пароль
+	OK,
+	TAKEN,
+	INVALID_USERNAME,
+	PASSWORD_TOO_SHORT,
+	PASSWORD_TOO_LONG
 }
