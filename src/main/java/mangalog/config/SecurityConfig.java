@@ -21,6 +21,8 @@ public class SecurityConfig {
 				.requestMatchers("/", "/login", "/register", "/error").permitAll()
 				// Гость может читать каталог, карточки манги и справочники для фильтров
 				.requestMatchers(HttpMethod.GET, "/api/manga", "/api/manga/{id}", "/api/authors", "/api/genres").permitAll()
+				// Когда гость переходит по ссылке на мангу или автора, разрешаем ему открыть страницу без входа
+				.requestMatchers(HttpMethod.GET, "/catalog", "/catalog/{id}", "/authors/{id}").permitAll()
 				// всё остальное (сейчас это /success) - только после входа
 				.anyRequest().authenticated()
 		);

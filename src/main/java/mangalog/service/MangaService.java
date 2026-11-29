@@ -45,6 +45,12 @@ public class MangaService {
 		return authors.findAll();
 	}
 
+	// Если в адресе автора указан ноль или отрицательный id, отклоняем запрос до обращения к базе
+	public Optional<Author> findAuthorById(long id) {
+		checkId(id);
+		return authors.findById(id);
+	}
+
 	public List<Genre> genres() {
 		return genres.findAll();
 	}

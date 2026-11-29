@@ -49,6 +49,10 @@ class MangaServiceTest {
 	void emptyCatalog() {
 		jdbc.update("DELETE FROM manga");
 		assertTrue(service.find("", null, null, "title").isEmpty());
+		// Автор остаётся в справочнике после удаления его произведений
+		assertEquals(author, service.findAuthorById(author).orElseThrow().id());
+		// Для сравнения берём id, которого в тестовой базе нет, и проверяем, что сервис вернул пустой результат
+		assertTrue(service.findAuthorById(Long.MAX_VALUE).isEmpty());
 	}
 
 	// Каждый фильтр действует отдельно и вместе с остальными условиями
