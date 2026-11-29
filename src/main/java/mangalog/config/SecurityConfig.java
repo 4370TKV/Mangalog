@@ -3,6 +3,7 @@ package mangalog.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -18,6 +19,8 @@ public class SecurityConfig {
 				// эти страницы открыты всем, даже без входа
 				// /error - страница ошибки Spring Boot. Без неё гость при ошибке видел бы не ошибку, а /login
 				.requestMatchers("/", "/login", "/register", "/error").permitAll()
+				// Гость может читать каталог, карточки манги и справочники для фильтров
+				.requestMatchers(HttpMethod.GET, "/api/manga", "/api/manga/{id}", "/api/authors", "/api/genres").permitAll()
 				// всё остальное (сейчас это /success) - только после входа
 				.anyRequest().authenticated()
 		);
