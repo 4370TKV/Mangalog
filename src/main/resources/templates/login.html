@@ -55,15 +55,15 @@
         <div class="message">
             <p th:if="${param.error}" class="error">Неверный логин или пароль</p>
             <p th:if="${param.registered}" class="ok">Регистрация прошла успешно, теперь можно войти</p>
-            <p th:if="${param.taken}" class="error">Такой логин уже занят</p>
-            <p th:if="${param.invalid}" class="error">Логин и пароль не должны быть пустыми, логин — до 50 символов, пароль — до 72 байт</p>
+            <p th:if="${param.logout}" class="ok">Вы вышли из аккаунта</p>
+            <p th:if="${registrationError}" th:text="${registrationError}" class="error"></p>
         </div>
 
         <form th:action="@{/login}" method="post">
             <table>
                 <tr>
                     <td>Логин:</td>
-                    <td><input type="text" name="username" required></td>
+                    <td><input type="text" name="username" th:value="${username}" required></td>
                 </tr>
                 <tr>
                     <td>Пароль:</td>
