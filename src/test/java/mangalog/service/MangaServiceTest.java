@@ -44,6 +44,28 @@ class MangaServiceTest {
 		assertTrue(service.find("'", null, null, "title").isEmpty());
 	}
 
+	// Кириллица, включая Ё, должна находиться в любом регистре, в том числе при локали C.
+	@Test
+	void cyrillicSearchIgnoresCase() {
+		long id = jdbc.queryForObject("INSERT INTO manga(title, release_year, status) VALUES ('Ёж и Спираль', 1998, 'Завершена') RETURNING id", Long.class);
+		jdbc.update("INSERT INTO manga_authors VALUES (?, ?)", id, author);
+		jdbc.update("INSERT INTO manga_genres VALUES (?, ?)", id, genre);
+		for (String query : List.of("ёж", "ЁЖ", "ёЖ", "спираль", "СПИРАЛЬ", "СпИрАлЬ")) {
+			List<Manga> result = service.find(query, genre, author, "title");
+			assertEquals(List.of(id), result.stream().map(Manga::id).toList(), query);
+		}
+	}
+
+	@Test
+	void sortingDirections() {
+		assertEquals("Alpha_%", service.find("", null, null, "title").getFirst().title());
+		assertEquals("Beta", service.find("", null, null, "title_desc").getFirst().title());
+		assertEquals(2020, service.find("", null, null, "year").getFirst().releaseYear());
+		assertEquals(2000, service.find("", null, null, "year_asc").getFirst().releaseYear());
+		// У всех произведений пока нет оценок: оба направления рейтинга дают одинаковый список.
+		assertEquals(service.find("", null, null, "rating"), service.find("", null, null, "rating_asc"));
+	}
+
 	// Пустой каталог и поиск без совпадений возвращают пустой список
 	@Test
 	void emptyCatalog() {

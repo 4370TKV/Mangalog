@@ -23,7 +23,7 @@ public class MangaService {
 		// Если читатель не выбрал жанр или автора, соответствующий id будет null
 		checkId(genreId);
 		checkId(authorId);
-		if (!List.of("title", "year", "rating").contains(sort)) {
+		if (!List.of("title", "title_desc", "year", "year_asc", "rating", "rating_asc").contains(sort)) {
 			throw new IllegalArgumentException("Неизвестная сортировка");
 		}
 		return manga.find(q, genreId, authorId, sort, null);

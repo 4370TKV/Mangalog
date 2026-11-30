@@ -23,6 +23,8 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/api/manga", "/api/manga/{id}", "/api/authors", "/api/genres").permitAll()
 				// Когда гость переходит по ссылке на мангу или автора, разрешаем ему открыть страницу без входа
 				.requestMatchers(HttpMethod.GET, "/catalog", "/catalog/{id}", "/authors/{id}").permitAll()
+				// Публичные заглушки разделов: гостю показывается приглашение войти.
+				.requestMatchers(HttpMethod.GET, "/collection", "/recommendations").permitAll()
 				// всё остальное (сейчас это /success) - только после входа
 				.anyRequest().authenticated()
 		);

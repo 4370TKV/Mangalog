@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Общий каталог манги — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <style>
+        body {
+            margin: 0;
+            font-size: 16px;
+            font-family: Arial;
+            color: black;
+            background: white;
+        }
+        button, input, select, .reset-button {
+            box-sizing: border-box;
+            padding: 6px 10px;
+            border: 1px solid #767676;
+            border-radius: 0;
+            font-size: inherit;
+            font-family: inherit;
+            color: black;
+        }
+        input, select {
+            min-width: 0;
+            background: white;
+        }
+        button, .reset-button {
+            background: #eee;
+        }
+        .reset-button {
+            text-decoration: none;
+        }
+        a, button, select {
+            cursor: default;
+        }
+        .filters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            margin: 0;
+            padding: 14px 20px;
+            border-bottom: 1px solid #ccc;
+            background: #f5f5f5;
+        }
+        .field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .field label {
+            flex-shrink: 0;
+        }
+        input {
+            width: 190px;
+        }
+        select {
+            width: 160px;
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 34px;
+            background-image: linear-gradient(45deg, transparent 50%, black 50%),
+                              linear-gradient(135deg, black 50%, transparent 50%);
+            background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+            background-size: 5px 5px;
+            background-repeat: no-repeat;
+        }
+        #sort {
+            width: 260px;
+        }
+        .actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .results {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            min-width: 700px;
+            table-layout: fixed;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 10px 12px;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+        th {
+            border-bottom: 1px solid #ccc;
+        }
+        .title-column {
+            width: 28%;
+        }
+        .authors-column {
+            width: 24%;
+        }
+        .genres-column {
+            width: 24%;
+        }
+        .year-column {
+            width: 10%;
+        }
+        .status-column {
+            width: 14%;
+        }
+        .empty {
+            margin: 0;
+            padding: 24px 20px;
+        }
+        @media (max-width: 600px) {
+            .filters {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            .field {
+                width: 100%;
+            }
+            .field label {
+                width: 100px;
+            }
+            input, select, #sort {
+                flex: 1;
+                width: 0;
+            }
+            .actions {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('catalog')}"></th:block>
+
+    <main>
+        <form class="filters" th:action="@{/catalog}" method="get">
+            <div class="field">
+                <label for="q">Поиск:</label>
+                <input id="q" type="text" name="q" th:value="${q}">
+            </div>
+
+            <div class="field">
+                <label for="genreId">Жанр:</label>
+                <select id="genreId" name="genreId">
+                    <option value="">Не выбран</option>
+                    <option th:each="genre : ${genres}"
+                            th:value="${genre.id}"
+                            th:text="${genre.name}"
+                            th:selected="${genre.id == genreId}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="authorId">Автор:</label>
+                <select id="authorId" name="authorId">
+                    <option value="">Не выбран</option>
+                    <option th:each="author : ${authors}"
+                            th:value="${author.id}"
+                            th:text="${author.name}"
+                            th:selected="${author.id == authorId}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="sort">Сортировка:</label>
+                <select id="sort" name="sort">
+                    <option value="title" th:selected="${sort == 'title'}">По названию: от А до Я</option>
+                    <option value="title_desc" th:selected="${sort == 'title_desc'}">По названию: от Я до А</option>
+                    <option value="year" th:selected="${sort == 'year'}">Сначала новые релизы</option>
+                    <option value="year_asc" th:selected="${sort == 'year_asc'}">Сначала старые релизы</option>
+                    <option value="rating" th:selected="${sort == 'rating'}">Рейтинг по убыванию</option>
+                    <option value="rating_asc" th:selected="${sort == 'rating_asc'}">Рейтинг по возрастанию</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Применить</button>
+                <a class="reset-button" th:href="@{/catalog}">Сбросить</a>
+            </div>
+        </form>
+
+        <div th:if="${#lists.isEmpty(mangaList)}"
+             th:with="hasFilters=${!#strings.isEmpty(q) or genreId != null or authorId != null}">
+            <p class="empty" th:unless="${hasFilters}">В каталоге пока нет манги</p>
+            <p class="empty" th:if="${hasFilters}">Манга по вашему запросу не найдена. Измените запрос или сбросьте фильтры</p>
+        </div>
+
+        <div class="results" th:unless="${#lists.isEmpty(mangaList)}">
+            <table aria-label="Список манги">
+                <colgroup>
+                    <col class="title-column">
+                    <col class="authors-column">
+                    <col class="genres-column">
+                    <col class="year-column">
+                    <col class="status-column">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Авторы</th>
+                        <th scope="col">Жанры</th>
+                        <th scope="col">Год релиза</th>
+                        <th scope="col">Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${mangaList}">
+                        <td><a th:href="@{/catalog/{id}(id=${item.id})}" th:text="${item.title}"></a></td>
+                        <td>
+                            <span th:each="author, loop : ${item.authors}"><span
+                                    th:text="${author.name}"></span><span th:unless="${loop.last}">, </span></span>
+                        </td>
+                        <td>
+                            <span th:each="genre, loop : ${item.genres}"><span
+                                    th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span>
+                        </td>
+                        <td th:text="${item.releaseYear}"></td>
+                        <td th:text="${item.status}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
