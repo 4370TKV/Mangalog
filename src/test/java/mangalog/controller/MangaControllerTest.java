@@ -17,10 +17,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Проверяем JSON API и правила доступа через MockMvc с подменённым сервисом
 @WebMvcTest(MangaController.class)
 @Import(SecurityConfig.class)
 class MangaControllerTest {
 	@Autowired private MockMvc mvc;
+	// Задаём ответы сервиса через when и thenReturn, чтобы проверить работу контроллера
 	@MockitoBean private MangaService service;
 	private final Author author = new Author(2, "Автор");
 	private final Genre genre = new Genre(3, "Жанр");

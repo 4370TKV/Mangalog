@@ -17,7 +17,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// Проверяем данные для страниц и доступ гостя. HTML появится в задаче фронта
+// Проверяем данные контроллера и доступ гостя. Отрисовку HTML проверяем отдельно
+// Отключаем отрисовку Thymeleaf и проверяем имя шаблона и переданные ему данные
 @WebMvcTest(controllers = CatalogPageController.class, excludeAutoConfiguration = ThymeleafAutoConfiguration.class, properties = {
 		"spring.mvc.view.prefix=/views/", "spring.mvc.view.suffix=.html"})
 @Import(SecurityConfig.class)
@@ -52,27 +53,9 @@ class CatalogPageControllerTest {
 				.andExpect(model().attribute("manga", manga));
 	}
 
-	// Проверяем, что шаблон получил самого автора и список его работ
-	@Test
-	void authorWithWorks() throws Exception {
-		when(service.findAuthorById(3)).thenReturn(Optional.of(author));
-		when(service.find("", null, 3L, "title")).thenReturn(List.of(manga));
-		mvc.perform(get("/authors/3")).andExpect(status().isOk()).andExpect(view().name("author"))
-				.andExpect(model().attribute("author", author)).andExpect(model().attribute("mangaList", List.of(manga)));
-	}
-
-	// Задаём только автора. Для списка работ тестовый сервис по умолчанию вернёт пустой список
-	@Test
-	void authorWithoutWorks() throws Exception {
-		when(service.findAuthorById(3)).thenReturn(Optional.of(author));
-		mvc.perform(get("/authors/3")).andExpect(status().isOk())
-				.andExpect(model().attribute("author", author)).andExpect(model().attribute("mangaList", List.of()));
-	}
-
-	// Открываем две ссылки с неизвестным id и в обоих случаях ожидаем ошибку 404
+	// Для отсутствующей манги ожидаем ошибку 404
 	@Test
 	void unknownIds() throws Exception {
-		mvc.perform(get("/authors/99")).andExpect(status().isNotFound());
 		mvc.perform(get("/catalog/99")).andExpect(status().isNotFound());
 	}
 

@@ -7,19 +7,19 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 // Репозиторий для таблицы users
-// Тут лежат все SQL-запросы к пользователям, пишем их руками через JdbcTemplate
+// Выполняем SQL через JdbcTemplate и собираем объекты пользователей из результата
 @Repository
 public class UserRepository {
 
 	// JdbcTemplate - класс из Spring, через него выполняем SQL
 	private final JdbcTemplate jdbcTemplate;
 
-	// Конструктор. Spring сам создаст JdbcTemplate и передаст его сюда
+	// Получаем настроенный JdbcTemplate через конструктор, который вызывает Spring
 	public UserRepository(JdbcTemplate jdbcTemplate) {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
-	// Считает, сколько всего пользователей в таблице
+	// Получаем количество пользователей для диагностической страницы
 	public long count() {
 		String sql = "SELECT COUNT(*) FROM users";
 
@@ -27,26 +27,26 @@ public class UserRepository {
 		return jdbcTemplate.queryForObject(sql, Long.class);
 	}
 
-	// Ищет пользователя по логину. Если такого нет, возвращает null
+	// Получаем пользователя по логину, а при его отсутствии возвращаем null
 	public User findByUsername(String username) {
 		String sql = "SELECT id, username, password_hash FROM users WHERE username = ?";
 
-		// вместо ? JdbcTemplate сам подставит username, так защищаемся от SQL-инъекций
-		// (rs, rowNum) -> ... превращает строку из базы в объект User
+		// Передаём username отдельно вместо знака ?, чтобы ввод не менял структуру SQL-запроса
+		// Из строки rs читаем столбцы id, username и password_hash и создаём объект User
 		List<User> users = jdbcTemplate.query(sql, (rs, rowNum) -> new User(
 				rs.getLong("id"),
 				rs.getString("username"),
 				rs.getString("password_hash")
 		), username);
 
-		// логин уникальный, поэтому в списке либо 0, либо 1 пользователь
+		// Проверяем результат, в котором из-за уникальности логина может быть только одна запись
 		if (users.isEmpty()) {
 			return null;
 		}
 		return users.get(0);
 	}
 
-	// Сохраняет нового пользователя. id и created_at база заполнит сама
+	// Добавляем пользователя с хешем пароля, а id и created_at заполняет PostgreSQL
 	public void save(String username, String passwordHash) {
 		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)";
 		jdbcTemplate.update(sql, username, passwordHash);

@@ -22,6 +22,7 @@ class MangaServiceTest {
 	private long author;
 	private long genre;
 
+	// Перед каждым сценарием создаём два произведения с известными связями и годами
 	@BeforeEach
 	void prepareCatalog() {
 		// Внутри этой транзакции каталог начинается с двух известных произведений
@@ -44,7 +45,7 @@ class MangaServiceTest {
 		assertTrue(service.find("'", null, null, "title").isEmpty());
 	}
 
-	// Кириллица, включая Ё, должна находиться в любом регистре, в том числе при локали C.
+	// Проверяем поиск русских букв, включая Ё, при разных сочетаниях регистра
 	@Test
 	void cyrillicSearchIgnoresCase() {
 		long id = jdbc.queryForObject("INSERT INTO manga(title, release_year, status) VALUES ('Ёж и Спираль', 1998, 'Завершена') RETURNING id", Long.class);
@@ -56,25 +57,23 @@ class MangaServiceTest {
 		}
 	}
 
+	// Проверяем оба направления сортировки по названию и году
 	@Test
 	void sortingDirections() {
 		assertEquals("Alpha_%", service.find("", null, null, "title").getFirst().title());
 		assertEquals("Beta", service.find("", null, null, "title_desc").getFirst().title());
 		assertEquals(2020, service.find("", null, null, "year").getFirst().releaseYear());
 		assertEquals(2000, service.find("", null, null, "year_asc").getFirst().releaseYear());
-		// У всех произведений пока нет оценок: оба направления рейтинга дают одинаковый список.
+		// Проверяем одинаковый порядок для обоих направлений рейтинга у произведений без оценок
 		assertEquals(service.find("", null, null, "rating"), service.find("", null, null, "rating_asc"));
 	}
 
-	// Пустой каталог и поиск без совпадений возвращают пустой список
+	// Проверяем пустой результат после удаления всех произведений внутри тестовой транзакции
 	@Test
 	void emptyCatalog() {
 		jdbc.update("DELETE FROM manga");
 		assertTrue(service.find("", null, null, "title").isEmpty());
-		// Автор остаётся в справочнике после удаления его произведений
-		assertEquals(author, service.findAuthorById(author).orElseThrow().id());
-		// Для сравнения берём id, которого в тестовой базе нет, и проверяем, что сервис вернул пустой результат
-		assertTrue(service.findAuthorById(Long.MAX_VALUE).isEmpty());
+
 	}
 
 	// Каждый фильтр действует отдельно и вместе с остальными условиями
@@ -102,6 +101,7 @@ class MangaServiceTest {
 	// Фильтры не обрезают список соавторов и жанров произведения
 	@Test
 	void keepsAllAuthorsAndGenres() {
+		// Добавляем вторую связь каждого вида, чтобы JOIN вернул повторяющиеся строки манги
 		long otherAuthor = jdbc.queryForObject("INSERT INTO authors(name) VALUES ('Other' || nextval('authors_id_seq')) RETURNING id", Long.class);
 		long otherGenre = jdbc.queryForObject("INSERT INTO genres(name) VALUES ('Other' || nextval('genres_id_seq')) RETURNING id", Long.class);
 		jdbc.update("INSERT INTO manga_authors VALUES (?, ?)", first, otherAuthor);

@@ -5,9 +5,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
-// Этот справочник нужен для фильтра каталога
+// Чтение справочника авторов для фильтра каталога
 @Repository
 public class AuthorRepository {
 	private final JdbcTemplate jdbc;
@@ -16,16 +15,11 @@ public class AuthorRepository {
 		this.jdbc = jdbc;
 	}
 
+	// Получаем все записи справочника в порядке имени и id
 	public List<Author> findAll() {
 		String sql = "SELECT id, name FROM authors ORDER BY name, id";
+		// Из каждой строки результата создаём объект с id и названием
 		return jdbc.query(sql, (row, number) -> new Author(row.getLong("id"), row.getString("name")));
 	}
 
-	// Автор может быть в справочнике, даже если у него пока нет манги
-	public Optional<Author> findById(long id) {
-		String sql = "SELECT id, name FROM authors WHERE id = ?";
-		// По одному id получим максимум одну строку. Если автора нет, findFirst вернёт пустой Optional
-		return jdbc.query(sql, (row, number) -> new Author(row.getLong("id"), row.getString("name")), id)
-				.stream().findFirst();
-	}
 }

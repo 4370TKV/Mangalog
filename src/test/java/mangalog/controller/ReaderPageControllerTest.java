@@ -14,12 +14,14 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Проверяем содержимое страниц коллекции и рекомендаций для гостя и читателя
 @WebMvcTest(ReaderPageController.class)
 @Import(SecurityConfig.class)
 class ReaderPageControllerTest {
 
 	@Autowired private MockMvc mvc;
 
+	// Повторяем проверку приглашения войти для каждого адреса из CsvSource
 	@ParameterizedTest
 	@CsvSource({"collection, вести коллекцию", "recommendations, получать рекомендации"})
 	void guestSeesInvitation(String page, String purpose) throws Exception {
@@ -29,6 +31,7 @@ class ReaderPageControllerTest {
 				.andExpect(content().string(not(containsString("(пока не реализовано)"))));
 	}
 
+	// Подставляем вошедшего пользователя и проверяем имя, сообщение раздела и CSRF-токен
 	@ParameterizedTest
 	@CsvSource({"collection", "recommendations"})
 	void readerSeesPlaceholder(String page) throws Exception {

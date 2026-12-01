@@ -6,12 +6,12 @@ import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 
-// Бизнес-логика пользователей. Пока тут только регистрация
+// Проверки логина и пароля при регистрации пользователя
 @Service
 public class UserService {
 
 	private final UserRepository userRepository;
-	// шифратор BCrypt, он объявлен в SecurityConfig
+	// Общий PasswordEncoder с BCrypt получаем из SecurityConfig
 	private final PasswordEncoder passwordEncoder;
 
 	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -19,30 +19,30 @@ public class UserService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	// Регистрация нового пользователя и вывод того, чем всё закончилось
+	// Проверяем данные, сохраняем пользователя и возвращаем результат регистрации
 	public RegistrationResult register(String username, String password) {
-		// пустые поля не пропускаем
+		// Отклоняем пустые значения и строки из одних пробелов
 		if (username.isBlank() || password.isBlank()) {
 			return RegistrationResult.INVALID;
 		}
 
-		// в таблице под логин VARCHAR(50), тк длиннее база не примет
+		// Ограничиваем логин длиной столбца username, который имеет тип VARCHAR(50)
 		if (username.length() > 50) {
 			return RegistrationResult.INVALID;
 		}
 
-		// BCrypt не принимает пароль длиннее 72 байт, иначе будет ошибка 500
-		// байты считаем в UTF-8: латинская буква = 1 байт, русская = 2
+		// Проверяем предел BCrypt в 72 байта до вызова хеширования
+		// Считаем байты UTF-8, где латинская буква из ASCII занимает 1 байт, русская буква занимает 2
 		if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
 			return RegistrationResult.INVALID;
 		}
 
-		// логин должен быть свободен
+		// Проверяем, есть ли пользователь с таким логином
 		if (userRepository.findByUsername(username) != null) {
 			return RegistrationResult.TAKEN;
 		}
 
-		// в базу кладём не пароль, а его хеш
+		// Создаём хеш BCrypt и передаём его в репозиторий для сохранения
 		String passwordHash = passwordEncoder.encode(password);
 		userRepository.save(username, passwordHash);
 
