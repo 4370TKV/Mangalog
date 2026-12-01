@@ -87,11 +87,15 @@
                 <a th:href="@{/recommendations}"
                    th:attr="aria-current=${activeSection == 'recommendations' ? 'page' : null}">Рекомендации</a>
             </div>
-            <a th:if="${currentUser == null}" th:href="@{/login}">Войти / Зарегистрироваться</a>
+            <a th:if="${currentUser == null}" id="login-link" th:href="@{/login}">Войти / Зарегистрироваться</a>
             <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
                 <button type="submit">Выйти</button>
             </form>
         </nav>
+        <script th:if="${currentUser == null}">
+            document.getElementById('login-link').href = '/login?returnTo=' +
+                encodeURIComponent(window.location.pathname + window.location.search);
+        </script>
     </th:block>
 </body>
 </html>

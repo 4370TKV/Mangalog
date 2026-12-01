@@ -11,6 +11,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -32,7 +33,9 @@ class LoginReturnControllerTest {
 		mvc.perform(get("/login").param("returnTo", address).session(session))
 				.andExpect(status().isOk()).andExpect(model().attribute("returnTo", address));
 		mvc.perform(get("/login?error").session(session))
-				.andExpect(status().isOk()).andExpect(model().attribute("returnTo", address));
+				.andExpect(status().isOk()).andExpect(model().attribute("returnTo", address))
+				.andExpect(content().string(containsString("href=\"/login/back\"")))
+				.andExpect(content().string(containsString("Неверный логин или пароль")));
 		// Повторяем открытие формы после регистрации и проверяем сохранённый адрес
 		mvc.perform(get("/login?registered").session(session))
 				.andExpect(status().isOk()).andExpect(model().attribute("returnTo", address));
@@ -46,7 +49,9 @@ class LoginReturnControllerTest {
 	void backToPublicPages() throws Exception {
 		for (String address : new String[]{"/catalog/12", "/collection", "/recommendations"}) {
 			MockHttpSession session = new MockHttpSession();
-			mvc.perform(get("/login").param("returnTo", address).session(session)).andExpect(status().isOk());
+			mvc.perform(get("/login").param("returnTo", address).session(session))
+					.andExpect(status().isOk())
+					.andExpect(content().string(containsString("href=\"/login/back\"")));
 			mvc.perform(get("/login/back").session(session)).andExpect(redirectedUrl(address));
 		}
 	}
