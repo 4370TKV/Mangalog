@@ -5,7 +5,7 @@ public class User {
 
 	private Long id;
 	private String username;
-	// в базе лежит хеш, сам пароль мы нигде не храним для безопасности собственно
+	// Храним хеш BCrypt, по которому можно проверить введённый пароль
 	private String passwordHash;
 
 	public User(Long id, String username, String passwordHash) {

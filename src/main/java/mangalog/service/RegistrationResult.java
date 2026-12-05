@@ -1,6 +1,6 @@
 package mangalog.service;
 
-// результат регистрации
+// Результат регистрации для выбора сообщения в контроллере
 public enum RegistrationResult {
 	OK,
 	TAKEN,

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${manga.title + ' — Мангалог'}">Манга — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <style>
+        body {
+            margin: 0;
+            font-size: 20px;
+            font-family: Arial;
+            color: black;
+            background: white;
+        }
+        button {
+            padding: 6px 10px;
+            border: 1px solid #767676;
+            border-radius: 0;
+            font-size: inherit;
+            font-family: inherit;
+            color: black;
+            background: #eee;
+        }
+        a, button {
+            cursor: default;
+        }
+        main {
+            box-sizing: border-box;
+            max-width: 1000px;
+            padding: 24px 20px;
+            padding-left: 40px;
+            overflow-wrap: anywhere;
+        }
+        h1 {
+            margin: 0 0 24px;
+            font-size: 34px;
+        }
+        .details {
+            display: grid;
+            grid-template-columns: 150px minmax(0, 1fr);
+            gap: 14px 20px;
+            margin: 0;
+        }
+        dt {
+            font-weight: bold;
+        }
+        dd {
+            margin: 0;
+        }
+        .authors {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .authors li + li {
+            margin-top: 6px;
+        }
+        .description {
+            margin-top: 28px;
+        }
+        h2 {
+            margin: 0 0 12px;
+            font-size: 24px;
+        }
+        .description p {
+            margin: 0;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        @media (max-width: 600px) {
+            main {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            main {
+                padding-left: 24px;
+            }
+            .details {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px;
+            }
+            dd + dt {
+                margin-top: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header(null)}"></th:block>
+
+    <main>
+        <h1 th:text="${manga.title}"></h1>
+
+        <dl class="details">
+            <dt>Автор:</dt>
+            <dd>
+                <ul class="authors">
+                    <li th:each="author : ${manga.authors}" th:text="${author.name}"></li>
+                </ul>
+            </dd>
+
+            <dt>Жанры:</dt>
+            <dd>
+                <span th:each="genre, loop : ${manga.genres}"><span
+                        th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span>
+            </dd>
+
+            <dt>Год выхода:</dt>
+            <dd th:text="${manga.releaseYear}"></dd>
+
+            <dt>Статус:</dt>
+            <dd th:text="${manga.status}"></dd>
+
+            <dt>Рейтинг:</dt>
+            <dd th:with="hasRating=${manga.ratingCount > 0 and manga.averageRating != null}">
+                <span th:if="${hasRating}">
+                    <span th:text="${#numbers.formatDecimal(manga.averageRating, 1, 1)}"></span> из 10.
+                    Оценок: <span th:text="${manga.ratingCount}"></span>
+                </span>
+                <span th:unless="${hasRating}">Пока нет оценок</span>
+            </dd>
+        </dl>
+
+        <section class="description" th:if="${!#strings.isEmpty(#strings.trim(manga.description))}">
+            <h2>Описание</h2>
+            <p th:text="${manga.description}"></p>
+        </section>
+    </main>
+</body>
+</html>

@@ -7,8 +7,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-// Объясняет Spring Security, что брать пользователей при входе нужно из таблицы users
-// Пароль Spring Security сам сравнивает через BCrypt, мы только отдаём хеш
+// Получение пользователя из таблицы users для проверки входа в Spring Security
+// Передаём сохранённый хеш, с которым Spring Security проверит введённый пароль
 @Service
 public class DbUserDetailsService implements UserDetailsService {
 
@@ -18,18 +18,18 @@ public class DbUserDetailsService implements UserDetailsService {
 		this.userRepository = userRepository;
 	}
 
-	// Spring Security вызывает метод, когда кто-то нажимает "войти"
+	// Spring Security вызывает этот метод при обработке формы входа
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 		User user = userRepository.findByUsername(username);
 
-		// если такого логина нет, Spring Security сам перекинет на /login?error
+		// Сообщаем об отсутствии пользователя, чтобы Spring Security отклонил вход
 		if (user == null) {
 			throw new UsernameNotFoundException("Пользователь не найден: " + username);
 		}
 
-		// User тут из Spring Security, а не наш поэтому пишем полное имя
-		// ролей у нас пока нет, поэтому указываем только логин и хеш
+		// Указываем полное имя класса User из Spring Security, чтобы различать два класса User
+		// Заполняем данные для проверки входа логином и сохранённым хешем
 		return org.springframework.security.core.userdetails.User
 				.withUsername(user.getUsername())
 				.password(user.getPasswordHash())

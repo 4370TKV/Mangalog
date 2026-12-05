@@ -1,0 +1,58 @@
+package mangalog.service;
+
+import mangalog.model.*;
+import mangalog.repository.*;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+
+// Сервис проверяет параметры каталога до обращения к базе
+@Service
+public class MangaService {
+	private final MangaRepository manga;
+	private final AuthorRepository authors;
+	private final GenreRepository genres;
+
+	// Получаем репозитории произведений и справочников через конструктор
+	public MangaService(MangaRepository manga, AuthorRepository authors, GenreRepository genres) {
+		this.manga = manga;
+		this.authors = authors;
+		this.genres = genres;
+	}
+
+	// Проверяем фильтры и сортировку до выполнения запроса к базе
+	public List<Manga> find(String q, Long genreId, Long authorId, String sort) {
+		// Если читатель не выбрал жанр или автора, соответствующий id будет null
+		checkId(genreId);
+		checkId(authorId);
+		// Принимаем только перечисленные режимы сортировки, чтобы отклонить неизвестные значения
+		if (!List.of("title", "title_desc", "year", "year_asc", "rating", "rating_asc").contains(sort)) {
+			throw new IllegalArgumentException("Неизвестная сортировка");
+		}
+		return manga.find(q, genreId, authorId, sort, null);
+	}
+
+	// Получаем карточку по id, а при её отсутствии возвращаем пустой Optional
+	public Optional<Manga> findById(long id) {
+		checkId(id);
+		// По одному id база вернёт максимум одну мангу. Если строк нет, findFirst вернёт пустой Optional
+		return manga.find("", null, null, "title", id).stream().findFirst();
+	}
+
+	// Допускаем null для снятого фильтра, а заданный id должен быть положительным
+	private void checkId(Long id) {
+		if (id != null && id <= 0) {
+			throw new IllegalArgumentException("Номер должен быть положительным");
+		}
+	}
+
+	// Получаем полный справочник авторов для формы каталога
+	public List<Author> authors() {
+		return authors.findAll();
+	}
+
+	// Получаем полный справочник жанров для формы каталога
+	public List<Genre> genres() {
+		return genres.findAll();
+	}
+}

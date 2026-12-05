@@ -6,12 +6,12 @@ import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 
-// Бизнес-логика пользователей. Пока тут только регистрация
+// Проверки логина и пароля при регистрации пользователя
 @Service
 public class UserService {
 
 	private final UserRepository userRepository;
-	// BCrypt создаёт хеш пароля
+	// Общий PasswordEncoder с BCrypt получаем из SecurityConfig
 	private final PasswordEncoder passwordEncoder;
 
 	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
@@ -19,25 +19,25 @@ public class UserService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	// Регистрация нового пользователя и вывод того, чем всё закончилось
+	// Проверяем данные, сохраняем пользователя и возвращаем результат регистрации
 	public RegistrationResult register(String username, String password) {
-		// весь логин должен состоять из 3–32 латинских букв, цифр или знаков _
+		// Проверяем длину логина от 3 до 32 символов и допустимые латинские буквы, цифры и _
 		if (username == null || !username.matches("[A-Za-z0-9_]{3,32}")) {
 			return RegistrationResult.INVALID_USERNAME;
 		}
 
-		// Java считает эмодзи за один символ при подсчёте кодовых точек
+		// Проверяем минимум 8 кодовых точек Unicode, учитывая обычный эмодзи как одну кодовую точку
 		if (password == null || password.codePointCount(0, password.length()) < 8) {
 			return RegistrationResult.PASSWORD_TOO_SHORT;
 		}
 
-		// BCrypt не принимает пароль длиннее 72 байт, иначе будет ошибка 500
-		// байты считаем в UTF-8: латинская буква = 1 байт, русская = 2
+		// Проверяем предел BCrypt в 72 байта до вызова хеширования
+		// Считаем байты UTF-8, где латинская буква из ASCII занимает 1 байт, русская буква занимает 2
 		if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
 			return RegistrationResult.PASSWORD_TOO_LONG;
 		}
 
-		// в базу кладём не пароль, а его хеш
+		// Создаём хеш BCrypt и передаём его в репозиторий для сохранения
 		String passwordHash = passwordEncoder.encode(password);
 		// PostgreSQL сообщает, была ли добавлена строка с этим логином
 		if (!userRepository.save(username, passwordHash)) {

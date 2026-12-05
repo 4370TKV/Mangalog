@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рекомендации — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <style>
+        body {
+            margin: 0;
+            font-size: 20px;
+            font-family: Arial;
+            color: black;
+            background: white;
+        }
+        main {
+            padding: 24px 20px 24px 40px;
+            overflow-wrap: anywhere;
+        }
+        h1 {
+            margin: 0 0 24px;
+            font-size: 34px;
+        }
+        main p {
+            line-height: 1.5;
+        }
+        a {
+            cursor: default;
+        }
+        @media (max-width: 600px) {
+            main {
+                padding-left: 24px;
+                padding-right: 12px;
+            }
+        }
+    </style>
+</head>
+<body th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
+    <th:block th:replace="~{fragments/header :: header('recommendations')}"></th:block>
+    <main>
+        <h1>Рекомендации</h1>
+        <div th:if="${currentUser == null}">
+            <p>Войдите или зарегистрируйтесь, чтобы получать рекомендации</p>
+        </div>
+        <p th:if="${currentUser != null}">(пока не реализовано)</p>
+    </main>
+</body>
+</html>

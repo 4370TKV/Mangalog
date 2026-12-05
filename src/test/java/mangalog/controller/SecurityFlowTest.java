@@ -41,10 +41,10 @@ class SecurityFlowTest {
 	@MockitoBean
 	private UserService userService;
 
-	// Гость может открыть главную, а для страницы успеха нужен вход
+	// Проверяем переход с главной в каталог и требование входа для защищённого адреса
 	@Test
 	void guestCanOpenHomeButNotSuccess() throws Exception {
-		mvc.perform(get("/")).andExpect(status().isOk());
+		mvc.perform(get("/")).andExpect(redirectedUrl("/catalog"));
 		mvc.perform(get("/success")).andExpect(redirectedUrl("/login"));
 	}
 
@@ -88,18 +88,18 @@ class SecurityFlowTest {
 		MvcResult login = mvc.perform(post("/login").with(csrf())
 						.param("username", "reader")
 						.param("password", "password"))
-				.andExpect(redirectedUrl("/success"))
+				.andExpect(redirectedUrl("/catalog"))
 				.andReturn();
 		// false означает, что тест берёт существующую сессию. Если вход не создал сессию, получим null
 		MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
 		assertNotNull(session);
 
-		mvc.perform(get("/success").session(session)).andExpect(status().isOk());
+		mvc.perform(get("/success").session(session)).andExpect(redirectedUrl("/catalog"));
 		// Без CSRF-токена выход не проходит и сессия остаётся рабочей
 		mvc.perform(post("/logout").session(session)).andExpect(status().isForbidden());
-		mvc.perform(get("/success").session(session)).andExpect(status().isOk());
-		// С токеном Spring Security завершает сессию и возвращает пользователя на вход
-		mvc.perform(post("/logout").session(session).with(csrf())).andExpect(redirectedUrl("/login?logout"));
+		mvc.perform(get("/success").session(session)).andExpect(redirectedUrl("/catalog"));
+		// С токеном Spring Security завершает сессию и открывает гостевой каталог
+		mvc.perform(post("/logout").session(session).with(csrf())).andExpect(redirectedUrl("/catalog"));
 		assertTrue(session.isInvalid());
 		mvc.perform(get("/success")).andExpect(redirectedUrl("/login"));
 	}
