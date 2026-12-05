@@ -3,6 +3,7 @@ package mangalog.controller;
 import mangalog.config.SecurityConfig;
 import mangalog.model.*;
 import mangalog.service.MangaService;
+import mangalog.service.CollectionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -26,6 +27,7 @@ class CatalogPageControllerTest {
 	@Autowired private MockMvc mvc;
 	// Вместо базы задаём ответы сервиса прямо в тесте через when и thenReturn
 	@MockitoBean private MangaService service;
+	@MockitoBean private CollectionService collection;
 	private final Author author = new Author(3, "Автор");
 	private final Genre genre = new Genre(4, "Жанр");
 	private final Manga manga = new Manga(1, "Манга", "Описание", 2020, "Выходит",

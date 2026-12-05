@@ -22,6 +22,22 @@ public class MangaService {
 
 	// Проверяем фильтры и сортировку до выполнения запроса к базе
 	public List<Manga> find(String q, Long genreId, Long authorId, String sort) {
+		checkFilters(genreId, authorId, sort);
+		return manga.find(q, genreId, authorId, sort, null);
+	}
+
+	// Для коллекции применяем те же проверки, а в репозиторий передаём владельца и раздел
+	public List<Manga> findCollection(String username, String q, Long genreId, Long authorId,
+			ReadingStatus status, boolean favorites) {
+		// Поиск коллекции требует владельца и не должен превращаться в общий каталог
+		if (username == null || username.isBlank()) {
+			throw new IllegalArgumentException("Пользователь не указан");
+		}
+		checkFilters(genreId, authorId, "title");
+		return manga.findCollection(username, q, genreId, authorId, status, favorites);
+	}
+
+	private void checkFilters(Long genreId, Long authorId, String sort) {
 		// Если читатель не выбрал жанр или автора, соответствующий id будет null
 		checkId(genreId);
 		checkId(authorId);
@@ -29,7 +45,6 @@ public class MangaService {
 		if (!List.of("title", "title_desc", "year", "year_asc", "rating", "rating_asc").contains(sort)) {
 			throw new IllegalArgumentException("Неизвестная сортировка");
 		}
-		return manga.find(q, genreId, authorId, sort, null);
 	}
 
 	// Получаем карточку по id, а при её отсутствии возвращаем пустой Optional
