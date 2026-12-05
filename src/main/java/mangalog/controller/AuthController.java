@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 
@@ -73,18 +74,27 @@ public class AuthController {
 
 	// Получаем логин и пароль из полей формы с именами username и password
 	@PostMapping("/register")
-	public String register(@RequestParam String username, @RequestParam String password) {
+	public String register(@RequestParam(name = "username", defaultValue = "") String username,
+						   @RequestParam(name = "password", defaultValue = "") String password,
+						   RedirectAttributes redirectAttributes) {
 		RegistrationResult result = userService.register(username, password);
 
-		// После POST направляем браузер на GET, чтобы обновление страницы не повторяло регистрацию
-		// По результату сервиса выбираем сообщение, которое форма покажет после перехода
-		if (result == RegistrationResult.TAKEN) {
-			return "redirect:/login?taken";
+		if (result == RegistrationResult.OK) {
+			return "redirect:/login?registered";
 		}
-		if (result == RegistrationResult.INVALID) {
-			return "redirect:/login?invalid";
-		}
-		return "redirect:/login?registered";
+
+		String message = switch (result) {
+			case TAKEN -> "Логин уже занят";
+			case INVALID_USERNAME -> "Логин: 3–32 символа, латинские буквы, цифры и «_»";
+			case PASSWORD_TOO_SHORT -> "Пароль: не короче 8 символов";
+			case PASSWORD_TOO_LONG -> "Пароль: не больше 72 байт в UTF-8";
+			case OK -> throw new IllegalStateException("Успешная регистрация не требует сообщения об ошибке");
+		};
+
+		// Spring передаст сообщение и логин следующему открытию формы
+		redirectAttributes.addFlashAttribute("registrationError", message);
+		redirectAttributes.addFlashAttribute("username", username);
+		return "redirect:/login";
 	}
 
 	// Направляем в каталог при открытии прежнего адреса успешного входа

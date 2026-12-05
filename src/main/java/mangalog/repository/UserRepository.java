@@ -46,10 +46,11 @@ public class UserRepository {
 		return users.get(0);
 	}
 
-	// Добавляем пользователя с хешем пароля, а id и created_at заполняет PostgreSQL
-	public void save(String username, String passwordHash) {
-		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)";
-		jdbcTemplate.update(sql, username, passwordHash);
+	// Добавляем пользователя и возвращаем false, если уникальный логин уже занят
+	public boolean save(String username, String passwordHash) {
+		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?) "
+				+ "ON CONFLICT (username) DO NOTHING";
+		return jdbcTemplate.update(sql, username, passwordHash) == 1;
 	}
 
 }
