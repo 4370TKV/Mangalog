@@ -29,7 +29,12 @@ public class MangaRepository {
 	// Повторно используем поиск и сборку связей, ограничивая список личной коллекцией
 	public List<Manga> findCollection(String username, String query, Long genreId, Long authorId,
 			ReadingStatus status, boolean favorites) {
-		return find(query, genreId, authorId, "title", null, username, status, favorites);
+		return findCollection(username, query, genreId, authorId, status, favorites, "title");
+	}
+
+	public List<Manga> findCollection(String username, String query, Long genreId, Long authorId,
+			ReadingStatus status, boolean favorites, String sort) {
+		return find(query, genreId, authorId, sort, null, username, status, favorites);
 	}
 
 	private List<Manga> find(String query, Long genreId, Long authorId, String sort, Long mangaId,

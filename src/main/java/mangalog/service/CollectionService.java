@@ -22,11 +22,15 @@ public class CollectionService {
 
 	// Применяем раздел и фильтры только к произведениям из собственной коллекции
 	public List<Manga> find(String username, String section, String q, Long genreId, Long authorId) {
+		return find(username, section, q, genreId, authorId, "title");
+	}
+
+	public List<Manga> find(String username, String section, String q, Long genreId, Long authorId, String sort) {
 		ReadingStatus status = null;
 		if (!"ALL".equals(section) && !"FAVORITES".equals(section)) {
 			status = ReadingStatus.valueOf(section);
 		}
-		return mangaService.findCollection(username, q, genreId, authorId, status, "FAVORITES".equals(section));
+		return mangaService.findCollection(username, q, genreId, authorId, status, "FAVORITES".equals(section), sort);
 	}
 
 	// По id произведения шаблон получает личный статус и отметку любимого

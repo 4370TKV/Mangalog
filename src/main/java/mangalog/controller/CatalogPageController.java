@@ -55,7 +55,8 @@ public class CatalogPageController {
 		// Для гостя личная запись отсутствует, для читателя форма получает статус и отметку
 		CollectionEntry entry = principal == null ? null : collection.entries(principal.getName()).get(id);
 		model.addAttribute("collectionEntry", entry);
-		model.addAttribute("collectionMessage", principal != null && entry == null ? "Сначала добавьте мангу в коллекцию" : null);
+		model.addAttribute("collectionMessage", principal != null && entry == null
+				? "Для добавления манги в любимое сначала добавьте мангу в коллекцию" : null);
 		model.addAttribute("readingStatuses", ReadingStatus.values());
 		return "manga";
 	}

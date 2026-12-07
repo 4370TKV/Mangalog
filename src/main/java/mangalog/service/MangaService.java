@@ -29,12 +29,17 @@ public class MangaService {
 	// Для коллекции применяем те же проверки, а в репозиторий передаём владельца и раздел
 	public List<Manga> findCollection(String username, String q, Long genreId, Long authorId,
 			ReadingStatus status, boolean favorites) {
+		return findCollection(username, q, genreId, authorId, status, favorites, "title");
+	}
+
+	public List<Manga> findCollection(String username, String q, Long genreId, Long authorId,
+			ReadingStatus status, boolean favorites, String sort) {
 		// Поиск коллекции требует владельца и не должен превращаться в общий каталог
 		if (username == null || username.isBlank()) {
 			throw new IllegalArgumentException("Пользователь не указан");
 		}
-		checkFilters(genreId, authorId, "title");
-		return manga.findCollection(username, q, genreId, authorId, status, favorites);
+		checkFilters(genreId, authorId, sort);
+		return manga.findCollection(username, q, genreId, authorId, status, favorites, sort);
 	}
 
 	private void checkFilters(Long genreId, Long authorId, String sort) {

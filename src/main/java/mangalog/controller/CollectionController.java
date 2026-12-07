@@ -1,6 +1,5 @@
 package mangalog.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
 import mangalog.model.CollectionEntry;
 import mangalog.model.ReadingStatus;
 import mangalog.service.CollectionService;
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.Map;
 
@@ -30,20 +28,14 @@ public class CollectionController {
 	public String index(@RequestParam(defaultValue = "ALL") String section,
 			@RequestParam(defaultValue = "") String q,
 			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
-			Principal principal, Model model, RedirectAttributes redirect, HttpServletRequest request) {
-		// Гостю открываем форму входа и сохраняем исходный адрес с фильтрами
+			@RequestParam(defaultValue = "title") String sort,
+			Principal principal, Model model) {
 		if (principal == null) {
-			redirect.addFlashAttribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы вести коллекцию");
-			String returnTo = request.getRequestURI();
-			if (request.getQueryString() != null) {
-				returnTo += "?" + request.getQueryString();
-			}
-			redirect.addAttribute("returnTo", returnTo);
-			return "redirect:/login";
+			return "collection";
 		}
 		String username = principal.getName();
 		Map<Long, CollectionEntry> entries = collection.entries(username);
-		model.addAttribute("mangaList", collection.find(username, section, q, genreId, authorId));
+		model.addAttribute("mangaList", collection.find(username, section, q, genreId, authorId, sort));
 		model.addAttribute("collectionEntries", entries);
 		model.addAttribute("sectionCounts", collection.counts(entries));
 		model.addAttribute("readingStatuses", ReadingStatus.values());
@@ -54,6 +46,7 @@ public class CollectionController {
 		model.addAttribute("q", q);
 		model.addAttribute("genreId", genreId);
 		model.addAttribute("authorId", authorId);
+		model.addAttribute("sort", sort);
 		return "collection";
 	}
 
@@ -79,7 +72,7 @@ public class CollectionController {
 	@PostMapping("/collection/{mangaId}/remove")
 	public String remove(@PathVariable long mangaId, Principal principal) {
 		collection.remove(principal.getName(), mangaId);
-		return "redirect:/collection";
+		return "redirect:/catalog/" + mangaId;
 	}
 
 	// Неизвестный раздел и неверные номера фильтров дают ответ 400

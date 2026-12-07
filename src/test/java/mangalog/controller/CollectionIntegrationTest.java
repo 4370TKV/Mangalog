@@ -21,7 +21,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.springframework.transaction.annotation.Propagation;
-import org.springframework.test.web.servlet.MvcResult;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -140,13 +140,9 @@ class CollectionIntegrationTest {
 	// Проверяем переход гостя на форму и передачу сообщения в модель для шаблона
 	@Test
 	void guestIsSentToLogin() throws Exception {
-		MvcResult response = mvc.perform(get("/collection"))
-				.andExpect(status().isFound())
-				.andExpect(flash().attribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы вести коллекцию"))
-				.andReturn();
-		mvc.perform(get(response.getResponse().getRedirectedUrl()).flashAttrs(response.getFlashMap()))
+		mvc.perform(get("/collection"))
 				.andExpect(status().isOk())
-				.andExpect(model().attribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы вести коллекцию"));
+				.andExpect(content().string(containsString("Войдите или зарегистрируйтесь, чтобы вести коллекцию")));
 		mvc.perform(post("/collection/" + first + "/status").with(csrf()).param("status", "READING"))
 				.andExpect(status().is3xxRedirection());
 	}
@@ -170,7 +166,7 @@ class CollectionIntegrationTest {
 		mvc.perform(get("/catalog/" + first).with(user(reader)))
 				.andExpect(model().attribute("collectionEntry", service.entries(reader).get(first)));
 		mvc.perform(post("/collection/" + first + "/remove").with(user(reader)).with(csrf()))
-				.andExpect(redirectedUrl("/collection"));
+				.andExpect(redirectedUrl("/catalog/" + first));
 		mvc.perform(get("/collection").with(user(reader)))
 				.andExpect(model().attribute("collectionEmpty", true));
 	}

@@ -66,6 +66,7 @@
         <h2>Мангалог</h2>
 
         <div class="message">
+            <p th:if="${loginMessage}" th:text="${loginMessage}"></p>
             <p th:if="${param.error}" class="error">Неверный логин или пароль</p>
             <p th:if="${param.registered}" class="ok">Регистрация прошла успешно, теперь можно войти</p>
             <p th:if="${param.logout}" class="ok">Вы вышли из аккаунта</p>
