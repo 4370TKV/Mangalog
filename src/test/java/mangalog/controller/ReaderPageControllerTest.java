@@ -14,7 +14,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// Проверяем содержимое страниц коллекции и рекомендаций для гостя и читателя
+// Проверяем содержимое страницы рекомендаций для гостя и читателя
 @WebMvcTest(ReaderPageController.class)
 @Import(SecurityConfig.class)
 class ReaderPageControllerTest {
@@ -23,7 +23,7 @@ class ReaderPageControllerTest {
 
 	// Повторяем проверку приглашения войти для каждого адреса из CsvSource
 	@ParameterizedTest
-	@CsvSource({"collection, вести коллекцию", "recommendations, получать рекомендации"})
+	@CsvSource({"recommendations, получать рекомендации"})
 	void guestSeesInvitation(String page, String purpose) throws Exception {
 		mvc.perform(get("/" + page))
 				.andExpect(status().isOk())
@@ -33,7 +33,7 @@ class ReaderPageControllerTest {
 
 	// Подставляем вошедшего пользователя и проверяем имя, сообщение раздела и CSRF-токен
 	@ParameterizedTest
-	@CsvSource({"collection", "recommendations"})
+	@CsvSource({"recommendations"})
 	void readerSeesPlaceholder(String page) throws Exception {
 		mvc.perform(get("/" + page).with(user("reader")))
 				.andExpect(status().isOk())

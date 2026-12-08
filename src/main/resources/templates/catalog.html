@@ -108,6 +108,9 @@
             width: 10%;
         }
         .status-column {
+            width: 10%;
+        }
+        .reading-column {
             width: 14%;
         }
         .empty {
@@ -199,6 +202,7 @@
                     <col class="genres-column">
                     <col class="year-column">
                     <col class="status-column">
+                    <col class="reading-column">
                 </colgroup>
                 <thead>
                     <tr>
@@ -207,6 +211,7 @@
                         <th scope="col">Жанры</th>
                         <th scope="col">Год релиза</th>
                         <th scope="col">Статус</th>
+                        <th scope="col">Мой статус чтения</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -222,6 +227,8 @@
                         </td>
                         <td th:text="${item.releaseYear}"></td>
                         <td th:text="${item.status}"></td>
+                        <td th:with="entry=${collectionEntries[item.id]}"
+                            th:text="${entry == null ? '' : entry.status.label}"></td>
                     </tr>
                 </tbody>
             </table>

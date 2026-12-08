@@ -3,6 +3,7 @@ package mangalog.repository;
 import mangalog.model.Author;
 import mangalog.model.Genre;
 import mangalog.model.Manga;
+import mangalog.model.ReadingStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +23,22 @@ public class MangaRepository {
 
 	// Одним запросом получаем список или карточку вместе с авторами и жанрами
 	public List<Manga> find(String query, Long genreId, Long authorId, String sort, Long mangaId) {
+		return find(query, genreId, authorId, sort, mangaId, null, null, false);
+	}
+
+	// Повторно используем поиск и сборку связей, ограничивая список личной коллекцией
+	public List<Manga> findCollection(String username, String query, Long genreId, Long authorId,
+			ReadingStatus status, boolean favorites) {
+		return findCollection(username, query, genreId, authorId, status, favorites, "title");
+	}
+
+	public List<Manga> findCollection(String username, String query, Long genreId, Long authorId,
+			ReadingStatus status, boolean favorites, String sort) {
+		return find(query, genreId, authorId, sort, null, username, status, favorites);
+	}
+
+	private List<Manga> find(String query, Long genreId, Long authorId, String sort, Long mangaId,
+			String username, ReadingStatus status, boolean favorites) {
 		// Приводим русские буквы к одному регистру через translate даже при локали базы C
 		// Через strpos ищем подстроку, включая обычные символы % и _
 		String sql = """
@@ -55,6 +72,20 @@ public class MangaRepository {
 		if (mangaId != null) {
 			sql += " AND m.id = ?";
 			parameters.add(mangaId);
+		}
+		// Подзапрос выбирает только личные записи и не размножает строки авторов и жанров
+		if (username != null) {
+			sql += " AND EXISTS (SELECT 1 FROM user_collection c JOIN users u ON u.id = c.user_id"
+					+ " WHERE c.manga_id = m.id AND u.username = ?";
+			parameters.add(username);
+			if (status != null) {
+				sql += " AND c.reading_status = ?";
+				parameters.add(status.name());
+			}
+			if (favorites) {
+				sql += " AND c.favorite = true";
+			}
+			sql += ")";
 		}
 		// Выбираем готовый ORDER BY по режиму сортировки, чтобы исключить произвольный текст в SQL
 		sql += switch (sort) {

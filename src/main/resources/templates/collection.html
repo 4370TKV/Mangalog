@@ -6,32 +6,32 @@
     <title>Моя коллекция — Мангалог</title>
     <th:block th:replace="~{fragments/header :: styles}"></th:block>
     <style>
-        body {
-            margin: 0;
-            font-size: 20px;
-            font-family: Arial;
-            color: black;
-            background: white;
+        body { margin: 0; font: 20px Arial; color: black; background: white; }
+        main { padding: 24px 20px 24px 40px; }
+        h1 { margin: 0 0 24px; font-size: 34px; }
+        button, input, select, .section-link, .reset-button {
+            box-sizing: border-box; padding: 6px 10px; border: 1px solid #767676;
+            border-radius: 0; font: inherit; color: black;
         }
-        main {
-            padding: 24px 20px 24px 40px;
-            overflow-wrap: anywhere;
-        }
-        h1 {
-            margin: 0 0 24px;
-            font-size: 34px;
-        }
-        main p {
-            line-height: 1.5;
-        }
-        a {
-            cursor: default;
-        }
+        button, .section-link, .reset-button { background: #eee; }
+        .section-link, .reset-button { display: inline-block; text-decoration: none; }
+        .section-link[aria-current="page"] { background: #d5d5d5; }
+        .sections, .filters, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .sections { margin-bottom: 20px; }
+        .filters { margin-bottom: 24px; }
+        .field { display: flex; align-items: center; gap: 8px; }
+        input, select { min-width: 0; background: white; }
+        input { width: 190px; }
+        select { width: 180px; }
+        .results { overflow-x: auto; }
+        table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #ccc; vertical-align: top; }
+        .empty { margin-top: 20px; }
         @media (max-width: 600px) {
-            main {
-                padding-left: 24px;
-                padding-right: 12px;
-            }
+            main { padding: 24px 12px; }
+            .field { width: 100%; }
+            .field label { width: 80px; flex-shrink: 0; }
+            .field input, .field select { flex: 1; width: 0; }
         }
     </style>
 </head>
@@ -39,10 +39,73 @@
     <th:block th:replace="~{fragments/header :: header('collection')}"></th:block>
     <main>
         <h1>Моя коллекция</h1>
-        <div th:if="${currentUser == null}">
-            <p>Войдите или зарегистрируйтесь, чтобы вести коллекцию</p>
+        <p th:if="${currentUser == null}">Войдите или зарегистрируйтесь, чтобы вести коллекцию</p>
+        <th:block th:if="${currentUser != null}">
+        <nav class="sections" aria-label="Разделы коллекции">
+            <a class="section-link" th:href="@{/collection(section='ALL',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'ALL' ? 'page' : null}">Все (<span th:text="${sectionCounts['ALL']}"></span>)</a>
+            <a class="section-link" th:href="@{/collection(section='PLANNED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'PLANNED' ? 'page' : null}">В планах (<span th:text="${sectionCounts['PLANNED']}"></span>)</a>
+            <a class="section-link" th:href="@{/collection(section='READING',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'READING' ? 'page' : null}">Читаю (<span th:text="${sectionCounts['READING']}"></span>)</a>
+            <a class="section-link" th:href="@{/collection(section='COMPLETED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'COMPLETED' ? 'page' : null}">Прочитано (<span th:text="${sectionCounts['COMPLETED']}"></span>)</a>
+            <a class="section-link" th:href="@{/collection(section='DROPPED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'DROPPED' ? 'page' : null}">Брошено (<span th:text="${sectionCounts['DROPPED']}"></span>)</a>
+            <a class="section-link" th:href="@{/collection(section='FAVORITES',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+               th:attr="aria-current=${section == 'FAVORITES' ? 'page' : null}">Любимое (<span th:text="${sectionCounts['FAVORITES']}"></span>)</a>
+        </nav>
+        <form class="filters" th:action="@{/collection}" method="get">
+            <input type="hidden" name="section" th:value="${section}">
+            <div class="field"><label for="q">Поиск:</label><input id="q" type="text" name="q" th:value="${q}"></div>
+            <div class="field"><label for="genreId">Жанр:</label>
+                <select id="genreId" name="genreId"><option value="">Не выбран</option>
+                    <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"
+                            th:selected="${genre.id == genreId}"></option>
+                </select></div>
+            <div class="field"><label for="authorId">Автор:</label>
+                <select id="authorId" name="authorId"><option value="">Не выбран</option>
+                    <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"
+                            th:selected="${author.id == authorId}"></option>
+                </select></div>
+            <div class="field"><label for="sort">Сортировка:</label>
+                <select id="sort" name="sort">
+                    <option value="title" th:selected="${sort == 'title'}">Название: А–Я</option>
+                    <option value="title_desc" th:selected="${sort == 'title_desc'}">Название: Я–А</option>
+                    <option value="year" th:selected="${sort == 'year'}">Сначала новые</option>
+                    <option value="year_asc" th:selected="${sort == 'year_asc'}">Сначала старые</option>
+                    <option value="rating" th:selected="${sort == 'rating'}">Рейтинг по убыванию</option>
+                    <option value="rating_asc" th:selected="${sort == 'rating_asc'}">Рейтинг по возрастанию</option>
+                </select></div>
+            <div class="actions"><button type="submit">Применить</button>
+                <a class="reset-button" th:href="@{/collection(section=${section})}">Сбросить фильтры</a></div>
+        </form>
+        <p class="empty" th:if="${collectionEmpty}">В коллекции пока нет манги</p>
+        <div th:if="${!collectionEmpty and #lists.isEmpty(mangaList)}" class="empty">
+            <p th:if="${sectionCounts[section] == 0}">У вас пока нет манги в данном разделе</p>
+            <p th:unless="${sectionCounts[section] == 0}">Манга в данном разделе не найдена</p>
         </div>
-        <p th:if="${currentUser != null}">(пока не реализовано)</p>
+        <div class="results" th:if="${!#lists.isEmpty(mangaList)}">
+            <table aria-label="Манга в моей коллекции">
+                <thead><tr><th scope="col">Название</th><th scope="col">Авторы</th>
+                    <th scope="col">Жанры</th><th scope="col">Год релиза</th>
+                    <th scope="col">Статус выхода</th>
+                    <th scope="col" th:if="${section == 'ALL' or section == 'FAVORITES'}">Статус чтения</th>
+                    <th scope="col" th:unless="${section == 'FAVORITES'}">Любимое</th></tr></thead>
+                <tbody>
+                    <tr th:each="item : ${mangaList}" th:with="entry=${collectionEntries[item.id]}">
+                        <td><a th:href="@{/catalog/{id}(id=${item.id})}" th:text="${item.title}"></a></td>
+                        <td><span th:each="author, loop : ${item.authors}"><span th:text="${author.name}"></span><span th:unless="${loop.last}">, </span></span></td>
+                        <td><span th:each="genre, loop : ${item.genres}"><span th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span></td>
+                        <td th:text="${item.releaseYear}"></td>
+                        <td th:text="${item.status}"></td>
+                        <td th:if="${section == 'ALL' or section == 'FAVORITES'}" th:text="${entry.status.label}"></td>
+                        <td th:unless="${section == 'FAVORITES'}" th:text="${entry.favorite ? '♡' : ' '}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </th:block>
     </main>
 </body>
 </html>

@@ -68,6 +68,9 @@
             line-height: 1.5;
             white-space: pre-wrap;
         }
+        .collection-controls { margin-top: 32px; }
+        .collection-controls form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+        .collection-controls select { padding: 6px 10px; border: 1px solid #767676; border-radius: 0; font: inherit; background: white; }
         @media (max-width: 600px) {
             main {
                 padding-left: 12px;
@@ -86,7 +89,7 @@
         }
     </style>
 </head>
-<body>
+<body th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
     <th:block th:replace="~{fragments/header :: header(null)}"></th:block>
 
     <main>
@@ -125,6 +128,26 @@
         <section class="description" th:if="${!#strings.isEmpty(#strings.trim(manga.description))}">
             <h2>Описание</h2>
             <p th:text="${manga.description}"></p>
+        </section>
+        <section class="collection-controls" th:if="${currentUser != null}">
+            <h2>Моя коллекция</h2>
+            <form th:action="@{/collection/{id}/status(id=${manga.id})}" method="post">
+                <label for="readingStatus">Статус чтения:</label>
+                <select id="readingStatus" name="status" required>
+                    <option th:each="status : ${readingStatuses}" th:value="${status.name()}"
+                            th:text="${status.label}"
+                            th:selected="${collectionEntry != null ? collectionEntry.status == status : status.name() == 'PLANNED'}"></option>
+                </select>
+                <button type="submit" th:text="${collectionEntry == null ? 'Добавить в коллекцию' : 'Сохранить статус'}"></button>
+            </form>
+            <p th:if="${collectionEntry == null}" th:text="${collectionMessage}"></p>
+            <form th:if="${collectionEntry != null}" th:action="@{/collection/{id}/favorite(id=${manga.id})}" method="post">
+                <input type="hidden" name="favorite" th:value="${!collectionEntry.favorite}">
+                <button type="submit" th:text="${collectionEntry.favorite ? 'Убрать из любимого' : 'Добавить в любимое'}"></button>
+            </form>
+            <form th:if="${collectionEntry != null}" th:action="@{/collection/{id}/remove(id=${manga.id})}" method="post">
+                <button type="submit">Удалить из коллекции</button>
+            </form>
         </section>
     </main>
 </body>

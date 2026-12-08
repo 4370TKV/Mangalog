@@ -1,7 +1,12 @@
 package mangalog.controller;
 
 import mangalog.model.Manga;
+import mangalog.model.CollectionEntry;
 import mangalog.service.MangaService;
+import mangalog.service.CollectionService;
+import mangalog.model.ReadingStatus;
+import java.security.Principal;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,8 +17,10 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 public class CatalogPageController {
 	private final MangaService service;
+	private final CollectionService collection;
 
-	public CatalogPageController(MangaService service) {
+	public CatalogPageController(MangaService service, CollectionService collection) {
+		this.collection = collection;
 		this.service = service;
 	}
 
@@ -21,7 +28,7 @@ public class CatalogPageController {
 	@GetMapping("/catalog")
 	public String catalog(@RequestParam(defaultValue = "") String q,
 			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
-			@RequestParam(defaultValue = "title") String sort, Model model) {
+			@RequestParam(defaultValue = "title") String sort, Model model, Principal principal) {
 		// Передаём найденную мангу в mangaList, а справочники authors и genres используем для фильтров
 		model.addAttribute("mangaList", service.find(q, genreId, authorId, sort));
 		model.addAttribute("authors", service.authors());
@@ -32,17 +39,25 @@ public class CatalogPageController {
 		model.addAttribute("genreId", genreId);
 		model.addAttribute("authorId", authorId);
 		model.addAttribute("sort", sort);
-		// Возвращаем имя шаблона templates/catalog.html, который использует данные из Model
+		// Передаём личные статусы для каталога, а гостю оставляем пустую карту
+		model.addAttribute("collectionEntries", principal == null ? Map.of() : collection.entries(principal.getName()));
+		// Возвращаем имя шаблона templates/catalog.html с подготовленной моделью
 		return "catalog";
 	}
 
 	// Подготавливаем одно произведение для страницы manga.html
 	@GetMapping("/catalog/{id}")
-	public String manga(@PathVariable long id, Model model) {
+	public String manga(@PathVariable long id, Model model, Principal principal) {
 		// Берём id из адреса страницы и возвращаем 404, если такого произведения нет
 		Manga manga = service.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		// Под именем manga шаблон получит произведение вместе со всеми авторами и жанрами
 		model.addAttribute("manga", manga);
+		// Для гостя личная запись отсутствует, для читателя форма получает статус и отметку
+		CollectionEntry entry = principal == null ? null : collection.entries(principal.getName()).get(id);
+		model.addAttribute("collectionEntry", entry);
+		model.addAttribute("collectionMessage", principal != null && entry == null
+				? "Для добавления манги в любимое сначала добавьте мангу в коллекцию" : null);
+		model.addAttribute("readingStatuses", ReadingStatus.values());
 		return "manga";
 	}
 
