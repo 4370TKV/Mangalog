@@ -3,6 +3,7 @@ package mangalog.controller;
 import mangalog.model.Manga;
 import mangalog.model.CollectionEntry;
 import mangalog.service.MangaService;
+import mangalog.service.RatingService;
 import mangalog.service.CollectionService;
 import mangalog.model.ReadingStatus;
 import java.security.Principal;
@@ -18,9 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class CatalogPageController {
 	private final MangaService service;
 	private final CollectionService collection;
+	private final RatingService ratings;
 
-	public CatalogPageController(MangaService service, CollectionService collection) {
+	public CatalogPageController(MangaService service, CollectionService collection, RatingService ratings) {
 		this.collection = collection;
+		this.ratings = ratings;
 		this.service = service;
 	}
 
@@ -58,6 +61,8 @@ public class CatalogPageController {
 		model.addAttribute("collectionMessage", principal != null && entry == null
 				? "Для добавления манги в любимое сначала добавьте мангу в коллекцию" : null);
 		model.addAttribute("readingStatuses", ReadingStatus.values());
+		// Личную оценку передаём отдельно от среднего рейтинга, гостю она недоступна
+		model.addAttribute("userRating", principal == null ? null : ratings.find(principal.getName(), id));
 		return "manga";
 	}
 
