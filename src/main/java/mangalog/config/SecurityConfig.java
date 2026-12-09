@@ -45,6 +45,8 @@ public class SecurityConfig {
 
 		// После завершения сессии открываем каталог, где читатель уже будет гостем
 		http.logout(logout -> logout.logoutSuccessUrl("/catalog"));
+		// Учитываем активные сессии, чтобы старый логин не оставался в других входах после смены
+		http.sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(sessionRegistry()));
 
 		return http.build();
 	}
@@ -53,6 +55,11 @@ public class SecurityConfig {
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	public org.springframework.security.core.session.SessionRegistry sessionRegistry() {
+		return new org.springframework.security.core.session.SessionRegistryImpl();
 	}
 
 }

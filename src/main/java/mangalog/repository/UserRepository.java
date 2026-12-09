@@ -53,4 +53,20 @@ public class UserRepository {
 		return jdbcTemplate.update(sql, username, passwordHash) == 1;
 	}
 
+	// Меняем логин по постоянному id, уникальность дополнительно проверяет PostgreSQL
+	public boolean changeUsername(long id, String username) {
+		try {
+			return jdbcTemplate.update("UPDATE users SET username = ? WHERE id = ?", username, id) == 1;
+		} catch (org.springframework.dao.DuplicateKeyException exception) {
+			// Одновременная регистрация с таким же логином тоже считается занятым именем
+			return false;
+		}
+	}
+
+	// Сохраняем новый хеш только если текущий хеш ещё не изменился другим запросом
+	public boolean changePassword(long id, String oldHash, String newHash) {
+		return jdbcTemplate.update("UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?",
+				newHash, id, oldHash) == 1;
+	}
+
 }
