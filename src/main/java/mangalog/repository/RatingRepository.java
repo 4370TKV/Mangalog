@@ -12,15 +12,23 @@ public class RatingRepository {
 		this.jdbc = jdbc;
 	}
 
-	// При повторной отправке заменяем число в существующей записи
+	// При повторной отправке заменяем число в существующей записи только для манги из коллекции
 	public boolean save(String username, long mangaId, int score) {
 		String sql = """
 				INSERT INTO manga_ratings(user_id, manga_id, score)
-				SELECT u.id, m.id, ? FROM users u CROSS JOIN manga m
-				WHERE u.username = ? AND m.id = ?
+				SELECT u.id, c.manga_id, ? FROM users u
+				JOIN user_collection c ON c.user_id = u.id
+				WHERE u.username = ? AND c.manga_id = ?
 				ON CONFLICT (user_id, manga_id) DO UPDATE SET score = EXCLUDED.score
 				""";
-		return jdbc.update(sql, score, username, mangaId) == 1;
+		if (jdbc.update(sql, score, username, mangaId) == 1) {
+			return true;
+		}
+		Boolean exists = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM manga WHERE id = ?)", Boolean.class, mangaId);
+		if (Boolean.TRUE.equals(exists)) {
+			throw new IllegalStateException("Для оценки манги добавьте её в коллекцию");
+		}
+		return false;
 	}
 
 	// Возвращаем личную оценку или null, если читатель ещё не оценивал мангу

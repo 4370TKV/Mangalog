@@ -23,17 +23,18 @@ class ReaderPageControllerTest {
 	@Autowired private MockMvc mvc;
 	@MockitoBean private RecommendationService service;
 
-	// Сохраняем сообщение для формы входа и адрес возврата
+	// Гостю открываем страницу рекомендаций с приглашением войти
 	@Test
-	void guestGoesToLogin() throws Exception {
-		mvc.perform(get("/recommendations")).andExpect(redirectedUrl("/login?returnTo=%2Frecommendations"))
-				.andExpect(flash().attribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы получать рекомендации"));
+	void guestSeesRecommendationsPage() throws Exception {
+		mvc.perform(get("/recommendations")).andExpect(status().isOk())
+				.andExpect(view().name("recommendations"));
 	}
 
 	// Передаём данные только для вошедшего читателя
 	@Test
 	void readerReceivesModel() throws Exception {
-		when(service.find("reader")).thenReturn(new RecommendationService.Result(List.of(), "Отметьте любимую мангу, чтобы получать рекомендации"));
+		when(service.find("reader", "", null, null, "weight"))
+				.thenReturn(new RecommendationService.Result(List.of(), "Отметьте любимую мангу, чтобы получать рекомендации"));
 		mvc.perform(get("/recommendations").with(user("reader"))).andExpect(status().isOk())
 				.andExpect(view().name("recommendations")).andExpect(model().attribute("recommendations", List.of()))
 				.andExpect(model().attribute("recommendationMessage", "Отметьте любимую мангу, чтобы получать рекомендации"));

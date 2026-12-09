@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -46,6 +48,9 @@ class RatingIntegrationTest {
 		first = createManga(prefix + "A");
 		second = createManga(prefix + "B");
 		empty = createManga(prefix + "C");
+		addToCollection(reader, first);
+		addToCollection(reader, second);
+		addToCollection(other, first);
 	}
 
 	// Возвращаем номер новой манги без добавления в чью-либо коллекцию
@@ -53,15 +58,54 @@ class RatingIntegrationTest {
 		return jdbc.queryForObject("INSERT INTO manga(title,release_year,status) VALUES (?,2024,'Выходит') RETURNING id", Long.class, title);
 	}
 
+	private void addToCollection(String username, long mangaId) {
+		jdbc.update("INSERT INTO user_collection(user_id,manga_id,reading_status) SELECT id, ?, 'PLANNED' FROM users WHERE username = ?", mangaId, username);
+	}
+
 	// Проверяем каждое допустимое число и отсутствие дубликатов при повторной оценке
 	@Test
-	void scoresReplaceOneRecordWithoutCollection() {
+	void scoresReplaceOneRecordInCollection() {
 		for (int score = 1; score <= 10; score++) {
 			assertTrue(ratings.save(reader, first, score));
 			assertEquals(score, ratings.find(reader, first).score());
 		}
 		assertEquals(1L, jdbc.queryForObject("SELECT COUNT(*) FROM manga_ratings WHERE manga_id = ?", Long.class, first));
-		assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM user_collection WHERE manga_id = ?", Long.class, first));
+		assertEquals(2L, jdbc.queryForObject("SELECT COUNT(*) FROM user_collection WHERE manga_id = ?", Long.class, first));
+	}
+
+	// Прямая отправка формы не позволяет оценить мангу вне своей коллекции
+	@Test
+	void mangaOutsideCollectionCannotBeRated() throws Exception {
+		assertThrows(IllegalStateException.class, () -> ratings.save(reader, empty, 7));
+		mvc.perform(post("/ratings/" + empty).with(user(reader)).with(csrf()).param("score", "7"))
+				.andExpect(status().isConflict());
+		assertNull(ratings.find(reader, empty));
+	}
+
+	// Шаблоны показывают общий рейтинг всем, а форму оценки только владельцу записи в коллекции
+	@Test
+	void ratingFormsAndLabelsMatchCollectionAccess() throws Exception {
+		mvc.perform(get("/catalog/" + empty))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Нет оценок")))
+				.andExpect(content().string(not(containsString("Моя оценка"))));
+		mvc.perform(get("/catalog/" + empty).with(user(reader)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Для оценки манги добавьте её в коллекцию.")))
+				.andExpect(content().string(not(containsString("name=\"score\""))));
+		mvc.perform(post("/ratings/" + first).with(user(reader)).with(csrf()).param("score", "8"))
+				.andExpect(redirectedUrl("/catalog/" + first));
+		mvc.perform(get("/catalog/" + first).with(user(reader)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("8,0")))
+				.andExpect(content().string(containsString("Ваша оценка:")))
+				.andExpect(content().string(containsString("type=\"range\"")))
+				.andExpect(content().string(containsString("min=\"1\" max=\"10\" step=\"1\"")))
+				.andExpect(content().string(containsString("Удалить оценку")));
+		mvc.perform(get("/catalog?q=" + prefix + "A"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Рейтинг")))
+				.andExpect(content().string(containsString("8,0")));
 	}
 
 	// Запрещаем значения вне шкалы, не меняя сохранённую оценку
@@ -101,6 +145,7 @@ class RatingIntegrationTest {
 		ratings.save(other, first, 8);
 		String third = prefix + "c";
 		jdbc.update("INSERT INTO users(username,password_hash) VALUES (?, 'test')", third);
+		addToCollection(third, first);
 		ratings.save(third, first, 8);
 		assertRating("7.7", 3);
 		ratings.save(reader, first, 9);

@@ -5,7 +5,11 @@ import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 // Страница рекомендаций текущего читателя
 @Controller
@@ -16,17 +20,29 @@ public class ReaderPageController {
 		this.service = service;
 	}
 
-	// Гостя направляем на существующую форму входа с приглашением и адресом возврата
+	// Гостю показываем приглашение на самой странице рекомендаций
 	@GetMapping("/recommendations")
-	public String recommendations(Principal principal, Model model, RedirectAttributes redirect) {
+	public String recommendations(@RequestParam(defaultValue = "") String q,
+			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
+			@RequestParam(defaultValue = "weight") String sort, Principal principal, Model model) {
 		if (principal == null) {
-			redirect.addFlashAttribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы получать рекомендации");
-			redirect.addAttribute("returnTo", "/recommendations");
-			return "redirect:/login";
+			return "recommendations";
 		}
-		RecommendationService.Result result = service.find(principal.getName());
+		RecommendationService.Result result = service.find(principal.getName(), q, genreId, authorId, sort);
 		model.addAttribute("recommendations", result.recommendations());
 		model.addAttribute("recommendationMessage", result.message());
+		model.addAttribute("authors", service.authors());
+		model.addAttribute("genres", service.genres());
+		model.addAttribute("q", q);
+		model.addAttribute("genreId", genreId);
+		model.addAttribute("authorId", authorId);
+		model.addAttribute("sort", sort);
 		return "recommendations";
+	}
+
+	@ExceptionHandler(IllegalArgumentException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	@ResponseBody
+	public void invalidParameter() {
 	}
 }

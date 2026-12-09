@@ -37,4 +37,11 @@ public class RatingController {
 	@ResponseBody
 	public void invalidParameter() {
 	}
+
+	// Мангу вне коллекции нельзя оценить даже при прямой отправке запроса
+	@ExceptionHandler(IllegalStateException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	@ResponseBody
+	public void mangaOutsideCollection() {
+	}
 }

@@ -35,6 +35,11 @@ public class RecommendationRepository {
 
 	// Исключаем всю коллекцию и ограничиваем результат до загрузки авторов и жанров
 	public Map<Long, Long> candidates(String username) {
+		return candidates(username, "", null, null, "weight");
+	}
+
+	// Применяем поиск и фильтры до ограничения десятью результатами
+	public Map<Long, Long> candidates(String username, String q, Long genreId, Long authorId, String sort) {
 		String sql = "WITH weights AS (" + WEIGHTS + """
 			), candidates AS (
 			    SELECT mg.manga_id, SUM(w.weight) AS weight
@@ -47,15 +52,40 @@ public class RecommendationRepository {
 			)
 			SELECT m.id, c.weight FROM candidates c JOIN manga m ON m.id = c.manga_id
 			""" + MangaRepository.RATING_JOIN + """
-			ORDER BY c.weight DESC, r.average_rating DESC NULLS LAST, m.id
-			LIMIT 10
+			WHERE strpos(
+			    translate(lower(m.title), 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'),
+			    translate(lower(?), 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя')
+			) > 0
 			""";
+		java.util.List<Object> parameters = new java.util.ArrayList<>();
+		parameters.add(username);
+		parameters.add(username);
+		parameters.add(q);
+		if (genreId != null) {
+			sql += " AND EXISTS (SELECT 1 FROM manga_genres mg WHERE mg.manga_id = m.id AND mg.genre_id = ?)";
+			parameters.add(genreId);
+		}
+		if (authorId != null) {
+			sql += " AND EXISTS (SELECT 1 FROM manga_authors ma WHERE ma.manga_id = m.id AND ma.author_id = ?)";
+			parameters.add(authorId);
+		}
+		sql += switch (sort) {
+			case "weight" -> " ORDER BY c.weight DESC, r.average_rating DESC NULLS LAST, m.id";
+			case "title" -> " ORDER BY m.title, m.id";
+			case "title_desc" -> " ORDER BY m.title DESC, m.id";
+			case "year" -> " ORDER BY m.release_year DESC, m.title, m.id";
+			case "year_asc" -> " ORDER BY m.release_year ASC, m.title, m.id";
+			case "rating" -> " ORDER BY r.average_rating DESC NULLS LAST, m.title, m.id";
+			case "rating_asc" -> " ORDER BY r.average_rating ASC NULLS LAST, m.title, m.id";
+			default -> throw new IllegalArgumentException("Неизвестная сортировка");
+		};
+		sql += " LIMIT 10";
 		return jdbc.query(sql, rows -> {
 			Map<Long, Long> result = new LinkedHashMap<>();
 			while (rows.next()) {
 				result.put(rows.getLong("id"), rows.getLong("weight"));
 			}
 			return result;
-		}, username, username);
+		}, parameters.toArray());
 	}
 }

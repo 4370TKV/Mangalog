@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -81,7 +83,7 @@ class RecommendationIntegrationTest {
 
 	// Совпадения суммируем, в пояснение включаем только любимые жанры без повторов
 	@Test
-	void sumsWeightsAndListsMatchedGenres() {
+	void sumsWeightsAndListsMatchedGenres() throws Exception {
 		long extra = jdbc.queryForObject("INSERT INTO genres(name) VALUES (?) RETURNING id", Long.class, prefix + "extra");
 		long both = createManga("both", action, drama, extra);
 		long one = createManga("one", action);
@@ -90,6 +92,37 @@ class RecommendationIntegrationTest {
 		assertEquals(java.util.List.of(both, one, weak), result.stream().map(r -> r.manga().id()).toList());
 		assertEquals(3, result.get(0).weight());
 		assertEquals(java.util.Set.of(action, drama), result.get(0).matchedGenres().stream().map(g -> g.id()).collect(java.util.stream.Collectors.toSet()));
+		mvc.perform(get("/recommendations").with(user(reader)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString(prefix + "both")))
+				.andExpect(content().string(containsString("Подходит по жанрам")))
+				.andExpect(content().string(not(containsString("(пока не реализовано)"))));
+	}
+
+	// Фильтруем до ограничения списка и сохраняем выбранную сортировку
+	@Test
+	void searchFiltersAndSortWorkTogether() throws Exception {
+		for (int i = 0; i < 11; i++) {
+			createManga("other" + i, action);
+		}
+		long authorId = jdbc.queryForObject("INSERT INTO authors(name) VALUES (?) RETURNING id", Long.class, prefix + "author");
+		long low = createManga("МангаА", action, drama);
+		long high = createManga("МангаБ", action);
+		jdbc.update("INSERT INTO manga_authors VALUES (?, ?), (?, ?)", low, authorId, high, authorId);
+		collection.setStatus(other, low, mangalog.model.ReadingStatus.PLANNED);
+		collection.setStatus(other, high, mangalog.model.ReadingStatus.PLANNED);
+		ratings.save(other, low, 2);
+		ratings.save(other, high, 8);
+		var ascending = recommendations.find(reader, "манга", action, authorId, "rating_asc").recommendations();
+		assertEquals(java.util.List.of(low, high), ascending.stream().map(r -> r.manga().id()).toList());
+		var descending = recommendations.find(reader, "МАНГА", action, authorId, "rating").recommendations();
+		assertEquals(java.util.List.of(high, low), descending.stream().map(r -> r.manga().id()).toList());
+		mvc.perform(get("/recommendations").with(user(reader))
+				.param("q", "манга").param("genreId", String.valueOf(action))
+				.param("authorId", String.valueOf(authorId)).param("sort", "rating_asc"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString(prefix + "МангаА")))
+				.andExpect(content().string(containsString("Сортировка:")));
 	}
 
 	// Исключаем все статусы коллекции, а также мангу без подходящих жанров
@@ -112,9 +145,12 @@ class RecommendationIntegrationTest {
 		long lowRating = createManga("low", action);
 		long highRating = createManga("high", action);
 		long noRating = createManga("unrated", action);
-		ratings.save(reader, highWeight, 1);
-		ratings.save(reader, lowRating, 5);
-		ratings.save(reader, highRating, 9);
+		collection.setStatus(other, highWeight, mangalog.model.ReadingStatus.PLANNED);
+		collection.setStatus(other, lowRating, mangalog.model.ReadingStatus.PLANNED);
+		collection.setStatus(other, highRating, mangalog.model.ReadingStatus.PLANNED);
+		ratings.save(other, highWeight, 1);
+		ratings.save(other, lowRating, 5);
+		ratings.save(other, highRating, 9);
 		var result = recommendations.find(reader).recommendations();
 		assertEquals(java.util.List.of(highWeight, highRating, lowRating, noRating), result.stream().map(r -> r.manga().id()).toList());
 		assertEquals(new BigDecimal("9.0"), result.get(1).manga().averageRating());
@@ -135,9 +171,18 @@ class RecommendationIntegrationTest {
 
 	// Без любимого и без новых кандидатов показываем разные сообщения
 	@Test
-	void emptyStatesHaveRequiredMessages() {
+	void emptyStatesHaveRequiredMessages() throws Exception {
+		mvc.perform(get("/recommendations"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Войдите или зарегистрируйтесь, чтобы получать рекомендации")));
 		assertEquals("Отметьте любимую мангу, чтобы получать рекомендации", recommendations.find(other).message());
 		assertEquals("Новых рекомендаций по вашим жанрам пока нет", recommendations.find(reader).message());
+		mvc.perform(get("/recommendations").with(user(other)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Отметьте любимую мангу, чтобы получать рекомендации")));
+		mvc.perform(get("/recommendations").with(user(reader)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Новых рекомендаций по вашим жанрам пока нет")));
 		long withoutGenres = createManga("favoriteWithoutGenres");
 		favorite(other, withoutGenres, mangalog.model.ReadingStatus.READING);
 		assertEquals("Новых рекомендаций по вашим жанрам пока нет", recommendations.find(other).message());
