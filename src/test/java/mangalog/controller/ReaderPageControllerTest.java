@@ -1,45 +1,41 @@
 package mangalog.controller;
 
 import mangalog.config.SecurityConfig;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import mangalog.service.RecommendationService;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.thymeleaf.autoconfigure.ThymeleafAutoConfiguration;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// Проверяем содержимое страницы рекомендаций для гостя и читателя
-@WebMvcTest(ReaderPageController.class)
+// Проверяем маршрутизацию и модель, не требуя готового интерфейса рекомендаций
+@WebMvcTest(controllers = ReaderPageController.class, excludeAutoConfiguration = ThymeleafAutoConfiguration.class,
+		properties = {"spring.mvc.view.prefix=/views/", "spring.mvc.view.suffix=.html"})
 @Import(SecurityConfig.class)
 class ReaderPageControllerTest {
-
 	@Autowired private MockMvc mvc;
+	@MockitoBean private RecommendationService service;
 
-	// Повторяем проверку приглашения войти для каждого адреса из CsvSource
-	@ParameterizedTest
-	@CsvSource({"recommendations, получать рекомендации"})
-	void guestSeesInvitation(String page, String purpose) throws Exception {
-		mvc.perform(get("/" + page))
-				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("Войдите или зарегистрируйтесь, чтобы " + purpose)))
-				.andExpect(content().string(not(containsString("(пока не реализовано)"))));
+	// Сохраняем сообщение для формы входа и адрес возврата
+	@Test
+	void guestGoesToLogin() throws Exception {
+		mvc.perform(get("/recommendations")).andExpect(redirectedUrl("/login?returnTo=%2Frecommendations"))
+				.andExpect(flash().attribute("loginMessage", "Войдите или зарегистрируйтесь, чтобы получать рекомендации"));
 	}
 
-	// Подставляем вошедшего пользователя и проверяем имя, сообщение раздела и CSRF-токен
-	@ParameterizedTest
-	@CsvSource({"recommendations"})
-	void readerSeesPlaceholder(String page) throws Exception {
-		mvc.perform(get("/" + page).with(user("reader")))
-				.andExpect(status().isOk())
-				.andExpect(content().string(containsString("(пока не реализовано)")))
-				.andExpect(content().string(not(containsString("Войдите или зарегистрируйтесь, чтобы"))))
-				.andExpect(content().string(containsString("reader")))
-				.andExpect(content().string(containsString("name=\"_csrf\"")));
+	// Передаём данные только для вошедшего читателя
+	@Test
+	void readerReceivesModel() throws Exception {
+		when(service.find("reader")).thenReturn(new RecommendationService.Result(List.of(), "Отметьте любимую мангу, чтобы получать рекомендации"));
+		mvc.perform(get("/recommendations").with(user("reader"))).andExpect(status().isOk())
+				.andExpect(view().name("recommendations")).andExpect(model().attribute("recommendations", List.of()))
+				.andExpect(model().attribute("recommendationMessage", "Отметьте любимую мангу, чтобы получать рекомендации"));
 	}
 }
