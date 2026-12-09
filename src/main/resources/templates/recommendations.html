@@ -24,6 +24,33 @@
         main p {
             line-height: 1.5;
         }
+        .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 24px; }
+        .field { display: flex; align-items: center; gap: 8px; }
+        .filters input, .filters select, .filters button, .reset-button {
+            box-sizing: border-box; padding: 6px 10px; border: 1px solid #767676;
+            border-radius: 0; font: inherit; color: black;
+        }
+        .filters input, .filters select { min-width: 0; background: white; }
+        .filters input { width: 190px; }
+        .filters select { width: 180px; }
+        .filters #sort { width: 260px; }
+        .filters button, .reset-button { background: #eee; }
+        .reset-button { display: inline-block; text-decoration: none; }
+        .results {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ccc;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
         a {
             cursor: default;
         }
@@ -32,6 +59,9 @@
                 padding-left: 24px;
                 padding-right: 12px;
             }
+            .field { width: 100%; }
+            .field label { width: 100px; flex-shrink: 0; }
+            .field input, .field select, .field #sort { flex: 1; width: 0; }
         }
     </style>
 </head>
@@ -42,7 +72,69 @@
         <div th:if="${currentUser == null}">
             <p>Войдите или зарегистрируйтесь, чтобы получать рекомендации</p>
         </div>
-        <p th:if="${currentUser != null}">(пока не реализовано)</p>
+        <th:block th:if="${currentUser != null}">
+            <form class="filters" th:action="@{/recommendations}" method="get">
+                <div class="field"><label for="q">Поиск:</label><input id="q" name="q" type="text" th:value="${q}"></div>
+                <div class="field"><label for="genreId">Жанр:</label>
+                    <select id="genreId" name="genreId">
+                        <option value="">Не выбран</option>
+                        <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"
+                                th:selected="${genre.id == genreId}"></option>
+                    </select>
+                </div>
+                <div class="field"><label for="authorId">Автор:</label>
+                    <select id="authorId" name="authorId">
+                        <option value="">Не выбран</option>
+                        <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"
+                                th:selected="${author.id == authorId}"></option>
+                    </select>
+                </div>
+                <div class="field"><label for="sort">Сортировка:</label>
+                    <select id="sort" name="sort">
+                        <option value="weight" th:selected="${sort == 'weight'}">По соответствию</option>
+                        <option value="title" th:selected="${sort == 'title'}">По названию: от А до Я</option>
+                        <option value="title_desc" th:selected="${sort == 'title_desc'}">По названию: от Я до А</option>
+                        <option value="year" th:selected="${sort == 'year'}">Сначала новые релизы</option>
+                        <option value="year_asc" th:selected="${sort == 'year_asc'}">Сначала старые релизы</option>
+                        <option value="rating" th:selected="${sort == 'rating'}">Рейтинг по убыванию</option>
+                        <option value="rating_asc" th:selected="${sort == 'rating_asc'}">Рейтинг по возрастанию</option>
+                    </select>
+                </div>
+                <button type="submit">Применить</button>
+                <a class="reset-button" th:href="@{/recommendations}">Сбросить</a>
+            </form>
+            <p th:if="${recommendationMessage != null}" th:text="${recommendationMessage}"></p>
+            <div class="results" th:if="${recommendations != null and !#lists.isEmpty(recommendations)}">
+                <table aria-label="Рекомендованная манга">
+                    <thead>
+                        <tr>
+                            <th scope="col">Название</th>
+                            <th scope="col">Авторы</th>
+                            <th scope="col">Жанры</th>
+                            <th scope="col">Год релиза</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col">Рейтинг</th>
+                            <th scope="col">Подходит по жанрам</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="recommendation : ${recommendations}" th:with="item=${recommendation.manga}">
+                            <td><a th:href="@{/catalog/{id}(id=${item.id})}" th:text="${item.title}"></a></td>
+                            <td><span th:each="author, loop : ${item.authors}"><span th:text="${author.name}"></span><span th:unless="${loop.last}">, </span></span></td>
+                            <td><span th:each="genre, loop : ${item.genres}"><span th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span></td>
+                            <td th:text="${item.releaseYear}"></td>
+                            <td th:text="${item.status}"></td>
+                            <td th:with="hasRating=${item.ratingCount > 0 and item.averageRating != null}">
+                                <span th:if="${hasRating}"><span th:text="${#strings.replace(#numbers.formatDecimal(item.averageRating, 1, 1), '.', ',')}"></span>
+                                    / <span th:text="${item.ratingCount}"></span> чел.</span>
+                                <span th:unless="${hasRating}">Нет оценок</span>
+                            </td>
+                            <td><span th:each="genre, loop : ${recommendation.matchedGenres}"><span th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </th:block>
     </main>
 </body>
 </html>

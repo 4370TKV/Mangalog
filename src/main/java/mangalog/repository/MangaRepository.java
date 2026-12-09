@@ -15,6 +15,13 @@ import java.util.Map;
 // Репозиторий читает каталог и карточку одним запросом к PostgreSQL
 @Repository
 public class MangaRepository {
+	// Общий расчёт рейтинга используем и для рекомендаций
+	static final String RATING_JOIN = """
+				LEFT JOIN (
+				    SELECT manga_id, ROUND(AVG(score), 1) AS average_rating, COUNT(*) AS rating_count
+				    FROM manga_ratings GROUP BY manga_id
+				) r ON r.manga_id = m.id
+				""";
 	private final JdbcTemplate jdbc;
 
 	public MangaRepository(JdbcTemplate jdbc) {
@@ -37,13 +44,27 @@ public class MangaRepository {
 		return find(query, genreId, authorId, sort, null, username, status, favorites);
 	}
 
+	// Загружаем данные только выбранных рекомендаций, без отдельного запроса на каждую карточку
+	public List<Manga> findByIds(List<Long> ids) {
+		if (ids.isEmpty()) {
+			return List.of();
+		}
+		return find("", null, null, "title", null, null, null, false, ids);
+	}
+
 	private List<Manga> find(String query, Long genreId, Long authorId, String sort, Long mangaId,
 			String username, ReadingStatus status, boolean favorites) {
+		return find(query, genreId, authorId, sort, mangaId, username, status, favorites, null);
+	}
+
+	private List<Manga> find(String query, Long genreId, Long authorId, String sort, Long mangaId,
+			String username, ReadingStatus status, boolean favorites, List<Long> ids) {
 		// Приводим русские буквы к одному регистру через translate даже при локали базы C
 		// Через strpos ищем подстроку, включая обычные символы % и _
 		String sql = """
-				SELECT m.*, a.id AS author_id, a.name AS author_name, g.id AS genre_id, g.name AS genre_name
+				SELECT m.*, r.average_rating, COALESCE(r.rating_count, 0) AS rating_count, a.id AS author_id, a.name AS author_name, g.id AS genre_id, g.name AS genre_name
 				FROM manga m
+""" + RATING_JOIN + """
 				LEFT JOIN manga_authors ma ON ma.manga_id = m.id
 				LEFT JOIN authors a ON a.id = ma.author_id
 				LEFT JOIN manga_genres mg ON mg.manga_id = m.id
@@ -58,6 +79,11 @@ public class MangaRepository {
 		List<Object> parameters = new ArrayList<>();
 		parameters.add(query);
 
+		// Число мест для параметров определяем по списку, сами номера передаём отдельно
+		if (ids != null) {
+			sql += " AND m.id IN (" + String.join(",", java.util.Collections.nCopies(ids.size(), "?")) + ")";
+			parameters.addAll(ids);
+		}
 		// Фильтр выбирает произведение целиком, поэтому в ответ попадут все его авторы и жанры
 		if (genreId != null) {
 			sql += " AND m.id IN (SELECT manga_id FROM manga_genres WHERE genre_id = ?)";
@@ -92,8 +118,10 @@ public class MangaRepository {
 			case "title_desc" -> " ORDER BY m.title DESC, m.id, a.name, g.name";
 			case "year" -> " ORDER BY m.release_year DESC, m.title, m.id, a.name, g.name";
 			case "year_asc" -> " ORDER BY m.release_year ASC, m.title, m.id, a.name, g.name";
-			// Для произведений без оценок используем одинаковый порядок по названию и id
-			case "title", "rating", "rating_asc" -> " ORDER BY m.title, m.id, a.name, g.name";
+			// Мангу без оценок помещаем в конец при обоих направлениях сортировки
+			case "rating" -> " ORDER BY r.average_rating DESC NULLS LAST, m.title, m.id, a.name, g.name";
+			case "rating_asc" -> " ORDER BY r.average_rating ASC NULLS LAST, m.title, m.id, a.name, g.name";
+			case "title" -> " ORDER BY m.title, m.id, a.name, g.name";
 			default -> throw new IllegalArgumentException("Неизвестная сортировка");
 		};
 
@@ -108,7 +136,7 @@ public class MangaRepository {
 				if (manga == null) {
 					manga = new Manga(id, rows.getString("title"), rows.getString("description"),
 							rows.getInt("release_year"), rows.getString("status"),
-							new ArrayList<>(), new ArrayList<>(), null, 0);
+							new ArrayList<>(), new ArrayList<>(), rows.getBigDecimal("average_rating"), rows.getLong("rating_count"));
 					catalog.put(id, manga);
 				}
 				// Если у манги два жанра, SQL вернёт одного автора дважды. В карточку добавляем его один раз

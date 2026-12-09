@@ -28,6 +28,7 @@ class CatalogPageControllerTest {
 	// Вместо базы задаём ответы сервиса прямо в тесте через when и thenReturn
 	@MockitoBean private MangaService service;
 	@MockitoBean private CollectionService collection;
+	@MockitoBean private mangalog.service.RatingService ratings;
 	private final Author author = new Author(3, "Автор");
 	private final Genre genre = new Genre(4, "Жанр");
 	private final Manga manga = new Manga(1, "Манга", "Описание", 2020, "Выходит",
