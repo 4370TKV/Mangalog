@@ -158,4 +158,32 @@ public class MangaRepository {
 			return new ArrayList<>(catalog.values());
 		}, parameters.toArray());
 	}
+	// Все записи и связи вызываем из одной транзакции сервиса
+	public long add(String title, String description, int year, String status) {
+		return jdbc.queryForObject("INSERT INTO manga(title,description,release_year,status) VALUES (?,?,?,?) RETURNING id",
+				Long.class, title, description, year, status);
+	}
+
+	public boolean update(long id, String title, String description, int year, String status) {
+		return jdbc.update("UPDATE manga SET title=?, description=?, release_year=?, status=? WHERE id=?",
+				title, description, year, status, id) == 1;
+	}
+
+	// После проверки формы заменяем связи целиком, не создавая повторяющихся пар
+	public void replaceLinks(long id, List<Long> authorIds, List<Long> genreIds) {
+		jdbc.update("DELETE FROM manga_authors WHERE manga_id=?", id);
+		jdbc.update("DELETE FROM manga_genres WHERE manga_id=?", id);
+		for (Long author : new java.util.LinkedHashSet<>(authorIds)) {
+			jdbc.update("INSERT INTO manga_authors VALUES (?,?)", id, author);
+		}
+		for (Long genre : new java.util.LinkedHashSet<>(genreIds)) {
+			jdbc.update("INSERT INTO manga_genres VALUES (?,?)", id, genre);
+		}
+	}
+
+	// Коллекции, оценки и связи удаляются существующими внешними ключами CASCADE
+	public boolean remove(long id) {
+		return jdbc.update("DELETE FROM manga WHERE id=?", id) == 1;
+	}
+
 }

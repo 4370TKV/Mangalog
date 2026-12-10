@@ -5,6 +5,9 @@ import mangalog.repository.*;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
+import java.text.Collator;
+import java.util.Comparator;
+import java.util.Locale;
 
 // Сервис проверяет параметры каталога до обращения к базе
 @Service
@@ -68,11 +71,23 @@ public class MangaService {
 
 	// Получаем полный справочник авторов для формы каталога
 	public List<Author> authors() {
-		return authors.findAll();
+		Comparator<String> order = russianNames();
+		return authors.findAll().stream().sorted(Comparator.comparing(Author::name, order).thenComparingLong(Author::id)).toList();
 	}
 
 	// Получаем полный справочник жанров для формы каталога
 	public List<Genre> genres() {
-		return genres.findAll();
+		Comparator<String> order = russianNames();
+		return genres.findAll().stream().sorted(Comparator.comparing(Genre::name, order).thenComparingLong(Genre::id)).toList();
+	}
+
+	public List<String> releaseStatuses() {
+		return List.of("Выходит", "Завершена", "Приостановлена");
+	}
+
+	private Comparator<String> russianNames() {
+		Collator collator = Collator.getInstance(Locale.forLanguageTag("ru"));
+		collator.setStrength(Collator.PRIMARY);
+		return collator::compare;
 	}
 }

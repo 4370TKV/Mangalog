@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.springframework.transaction.annotation.Propagation;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -113,6 +114,17 @@ class CollectionIntegrationTest {
 		assertEquals(1L, counts.get("FAVORITES"));
 		assertEquals(1L, counts.get("READING"));
 		assertEquals(0L, counts.get("COMPLETED"));
+	}
+
+	@Test
+	void filtersCollectionByMangaReleaseStatus() throws Exception {
+		service.setStatus(reader, first, ReadingStatus.READING);
+		service.setStatus(reader, second, ReadingStatus.READING);
+		mvc.perform(get("/collection").with(user(reader)).param("section", "READING")
+				.param("status", "Завершена"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Beta_")))
+				.andExpect(content().string(not(containsString("Ёж_"))));
 	}
 
 	// Внешние ключи удаляют связи коллекции при удалении манги или пользователя

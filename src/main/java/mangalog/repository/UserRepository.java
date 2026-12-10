@@ -29,14 +29,15 @@ public class UserRepository {
 
 	// Получаем пользователя по логину, а при его отсутствии возвращаем null
 	public User findByUsername(String username) {
-		String sql = "SELECT id, username, password_hash FROM users WHERE username = ?";
+		String sql = "SELECT id, username, password_hash, role FROM users WHERE username = ?";
 
 		// Передаём username отдельно вместо знака ?, чтобы ввод не менял структуру SQL-запроса
 		// Из строки rs читаем столбцы id, username и password_hash и создаём объект User
 		List<User> users = jdbcTemplate.query(sql, (rs, rowNum) -> new User(
 				rs.getLong("id"),
 				rs.getString("username"),
-				rs.getString("password_hash")
+				rs.getString("password_hash"),
+				rs.getString("role")
 		), username);
 
 		// Проверяем результат, в котором из-за уникальности логина может быть только одна запись
@@ -51,6 +52,34 @@ public class UserRepository {
 		String sql = "INSERT INTO users (username, password_hash) VALUES (?, ?) "
 				+ "ON CONFLICT (username) DO NOTHING";
 		return jdbcTemplate.update(sql, username, passwordHash) == 1;
+	}
+
+	// Меняем логин по постоянному id, уникальность дополнительно проверяет PostgreSQL
+	public boolean changeUsername(long id, String username) {
+		try {
+			return jdbcTemplate.update("UPDATE users SET username = ? WHERE id = ?", username, id) == 1;
+		} catch (org.springframework.dao.DuplicateKeyException exception) {
+			// Одновременная регистрация с таким же логином тоже считается занятым именем
+			return false;
+		}
+	}
+
+	// Сохраняем новый хеш только если текущий хеш ещё не изменился другим запросом
+	public boolean changePassword(long id, String oldHash, String newHash) {
+		return jdbcTemplate.update("UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?",
+				newHash, id, oldHash) == 1;
+	}
+
+	// Логин и пароль меняем одним запросом, чтобы сохранить оба поля вместе
+	public boolean changeCredentials(long id, String oldHash, String username, String newHash) {
+		return jdbcTemplate.update("UPDATE users SET username = ?, password_hash = ? WHERE id = ? AND password_hash = ?",
+				username, newHash, id, oldHash) == 1;
+	}
+
+	// Роль администратора задаётся только при развёртывании, обычная регистрация её не принимает
+	public boolean createAdmin(String username, String hash) {
+		return jdbcTemplate.update("INSERT INTO users(username,password_hash,role) VALUES (?,?,'ADMIN') ON CONFLICT(username) DO NOTHING",
+				username, hash) == 1;
 	}
 
 }

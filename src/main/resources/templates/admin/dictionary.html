@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${kind == 'authors' ? 'Авторы — Мангалог' : 'Жанры — Мангалог'}">Справочники — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('admin')}"></th:block>
+    <main>
+        <h1 th:text="${kind == 'authors' ? 'Авторы' : 'Жанры'}"></h1>
+        <nav class="admin-nav" aria-label="Разделы управления">
+            <a th:href="@{/admin/manga}">Манга</a>
+            <a th:href="@{/admin/genres}" th:attr="aria-current=${kind == 'genres' ? 'page' : null}">Жанры</a>
+            <a th:href="@{/admin/authors}" th:attr="aria-current=${kind == 'authors' ? 'page' : null}">Авторы</a>
+        </nav>
+        <p class="message" th:if="${adminMessage != null}" th:text="${adminMessage}"></p>
+        <p class="message error" th:if="${adminError != null}" th:text="${adminError}"></p>
+        <h2 th:text="${kind == 'authors' ? 'Добавить автора' : 'Добавить жанр'}"></h2>
+        <form th:action="${kind == 'authors' ? '/admin/authors' : '/admin/genres'}" method="post">
+            <label for="newName" th:text="${kind == 'authors' ? 'Имя автора' : 'Название жанра'}"></label>
+            <input id="newName" class="dictionary-name" name="name" type="text"
+                   th:value="${editedId == null ? submittedName : ''}">
+            <button type="submit">Добавить</button>
+        </form>
+        <form class="admin-filters" th:action="${kind == 'authors' ? '/admin/authors' : '/admin/genres'}" method="get">
+            <label>Поиск <input name="q" type="search" th:value="${q}"></label>
+            <label>Сортировка
+                <select name="sort">
+                    <option value="added_desc" th:selected="${sort == 'added_desc'}">Сначала добавленные позже</option>
+                    <option value="added" th:selected="${sort == 'added'}">Сначала добавленные раньше</option>
+                    <option value="name" th:selected="${sort == 'name'}">По алфавиту: А–Я</option>
+                    <option value="name_desc" th:selected="${sort == 'name_desc'}">По алфавиту: Я–А</option>
+                </select>
+            </label>
+            <button type="submit">Применить</button>
+            <a class="button-link" th:href="${kind == 'authors' ? '/admin/authors' : '/admin/genres'}">Сбросить</a>
+        </form>
+        <p th:if="${dictionaryEmpty}">Справочник пока пуст</p>
+        <p th:if="${!dictionaryEmpty and #lists.isEmpty(items)}">По вашему запросу записи не найдены</p>
+        <div class="results" th:unless="${#lists.isEmpty(items)}">
+            <table class="dictionary-table" th:attr="aria-label=${kind == 'authors' ? 'Список авторов' : 'Список жанров'}">
+                <thead><tr><th scope="col" th:text="${kind == 'authors' ? 'Имя автора' : 'Название жанра'}"></th>
+                    <th scope="col">Действия</th></tr></thead>
+                <tbody>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.name}"></td>
+                        <td><div class="row-actions">
+                            <form class="rename-form" th:action="${kind == 'authors' ? '/admin/authors/' + item.id : '/admin/genres/' + item.id}" method="post">
+                                <label class="visually-hidden" th:for="${'name-' + item.id}" th:text="${kind == 'authors' ? 'Новое имя автора' : 'Новое название жанра'}"></label>
+                                <input class="dictionary-name" name="name" type="text" th:id="${'name-' + item.id}"
+                                       th:value="${editedId == item.id ? submittedName : item.name}">
+                                <button type="submit">Переименовать</button>
+                            </form>
+                            <a class="button-link" th:href="${kind == 'authors' ? '/admin/authors/' + item.id + '/remove' : '/admin/genres/' + item.id + '/remove'}">Удалить</a>
+                        </div></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

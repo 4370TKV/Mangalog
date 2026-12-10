@@ -36,11 +36,17 @@ public class RecommendationService {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Result find(String username, String q, Long genreId, Long authorId, String sort) {
+		return find(username, q, genreId, authorId, "", sort);
+	}
+
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+	public Result find(String username, String q, Long genreId, Long authorId, String status, String sort) {
 		if (username == null || username.isBlank()) {
 			throw new IllegalArgumentException("Нужен вошедший пользователь");
 		}
 		String query = q == null ? "" : q;
 		if ((genreId != null && genreId <= 0) || (authorId != null && authorId <= 0)
+				|| (!status.isBlank() && !mangaService.releaseStatuses().contains(status))
 				|| !List.of("weight", "title", "title_desc", "year", "year_asc", "rating", "rating_asc").contains(sort)) {
 			throw new IllegalArgumentException("Неверные параметры рекомендаций");
 		}
@@ -49,7 +55,7 @@ public class RecommendationService {
 			return new Result(List.of(), "Отметьте любимую мангу, чтобы получать рекомендации");
 		}
 		Map<Long, Long> weights = repository.weights(username);
-		Map<Long, Long> candidates = repository.candidates(username, query, genreId, authorId, sort);
+		Map<Long, Long> candidates = repository.candidates(username, query, genreId, authorId, status, sort);
 		List<Manga> titles = manga.findByIds(new ArrayList<>(candidates.keySet()));
 		List<Recommendation> result = new ArrayList<>();
 		// Сохраняем порядок PostgreSQL, загрузка общих карточек отсортирована по названию
@@ -67,7 +73,7 @@ public class RecommendationService {
 			}
 		}
 		String message = result.isEmpty()
-				? (!query.isBlank() || genreId != null || authorId != null
+			? (!query.isBlank() || genreId != null || authorId != null || !status.isBlank()
 						? "Манга по вашему запросу не найдена. Измените запрос или сбросьте фильтры"
 						: "Новых рекомендаций по вашим жанрам пока нет") : null;
 		return new Result(result, message);
@@ -79,6 +85,10 @@ public class RecommendationService {
 
 	public List<Genre> genres() {
 		return mangaService.genres();
+	}
+
+	public List<String> releaseStatuses() {
+		return mangaService.releaseStatuses();
 	}
 
 	// Передаём список и сообщение вместе, чтобы контроллер не повторял правила пустых состояний

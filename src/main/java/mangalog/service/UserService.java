@@ -4,7 +4,7 @@ import mangalog.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
+
 
 // Проверки логина и пароля при регистрации пользователя
 @Service
@@ -22,18 +22,18 @@ public class UserService {
 	// Проверяем данные, сохраняем пользователя и возвращаем результат регистрации
 	public RegistrationResult register(String username, String password) {
 		// Проверяем длину логина от 3 до 32 символов и допустимые латинские буквы, цифры и _
-		if (username == null || !username.matches("[A-Za-z0-9_]{3,32}")) {
+		if (!UserValidation.validUsername(username)) {
 			return RegistrationResult.INVALID_USERNAME;
 		}
 
 		// Проверяем минимум 8 кодовых точек Unicode, учитывая обычный эмодзи как одну кодовую точку
-		if (password == null || password.codePointCount(0, password.length()) < 8) {
+		if (UserValidation.passwordTooShort(password)) {
 			return RegistrationResult.PASSWORD_TOO_SHORT;
 		}
 
 		// Проверяем предел BCrypt в 72 байта до вызова хеширования
 		// Считаем байты UTF-8, где латинская буква из ASCII занимает 1 байт, русская буква занимает 2
-		if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+		if (UserValidation.passwordTooLong(password)) {
 			return RegistrationResult.PASSWORD_TOO_LONG;
 		}
 

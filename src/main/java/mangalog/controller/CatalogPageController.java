@@ -31,16 +31,23 @@ public class CatalogPageController {
 	@GetMapping("/catalog")
 	public String catalog(@RequestParam(defaultValue = "") String q,
 			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
+			@RequestParam(defaultValue = "") String status,
 			@RequestParam(defaultValue = "title") String sort, Model model, Principal principal) {
+		if (!status.isBlank() && !service.releaseStatuses().contains(status)) {
+			throw new IllegalArgumentException("Неизвестный статус выхода");
+		}
 		// Передаём найденную мангу в mangaList, а справочники authors и genres используем для фильтров
-		model.addAttribute("mangaList", service.find(q, genreId, authorId, sort));
+		model.addAttribute("mangaList", service.find(q, genreId, authorId, sort).stream()
+				.filter(item -> status.isBlank() || item.status().equals(status)).toList());
 		model.addAttribute("authors", service.authors());
 		model.addAttribute("genres", service.genres());
+		model.addAttribute("statuses", service.releaseStatuses());
 
 		// Возвращаем в форму текст поиска и выбранные значения, чтобы сохранить их после отправки
 		model.addAttribute("q", q);
 		model.addAttribute("genreId", genreId);
 		model.addAttribute("authorId", authorId);
+		model.addAttribute("status", status);
 		model.addAttribute("sort", sort);
 		// Передаём личные статусы для каталога, а гостю оставляем пустую карту
 		model.addAttribute("collectionEntries", principal == null ? Map.of() : collection.entries(principal.getName()));

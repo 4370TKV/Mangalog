@@ -22,6 +22,10 @@
             margin: 0;
             overflow-wrap: anywhere;
         }
+        .account a {
+            color: inherit;
+            text-decoration: none;
+        }
         .navigation {
             line-height: normal;
             display: flex;
@@ -43,6 +47,7 @@
         .navigation form {
             margin: 0;
         }
+        .navigation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .navigation a, .navigation button {
             display: inline-block;
             box-sizing: border-box;
@@ -73,29 +78,32 @@
         <header class="page-header">
             <p class="site-name">Мангалог</p>
             <p class="account" th:if="${currentUser != null}">
-                Пользователь: <span th:text="${currentUser.name}"></span>
+                <a th:href="@{/account}"
+                   th:attr="aria-current=${activeSection == 'account' ? 'page' : null}">Пользователь: <span th:text="${currentUser.name}"></span></a>
             </p>
             <p class="account" th:unless="${currentUser != null}">Гость</p>
         </header>
 
         <nav class="navigation" aria-label="Основная навигация">
             <div class="nav-tabs">
-                <a th:href="@{/catalog}"
+                <a th:href="${activeSection == 'login' ? '/login/back' : '/catalog'}"
                    th:attr="aria-current=${activeSection == 'catalog' ? 'page' : null}">Общий каталог</a>
                 <a th:href="@{/collection}"
                    th:attr="aria-current=${activeSection == 'collection' ? 'page' : null}">Моя коллекция</a>
                 <a th:href="@{/recommendations}"
                    th:attr="aria-current=${activeSection == 'recommendations' ? 'page' : null}">Рекомендации</a>
+                <a th:if="${currentUser != null and #lists.contains(currentUser.authorities.![authority], 'ROLE_ADMIN')}"
+                   th:href="@{/admin/manga}"
+                   th:attr="aria-current=${activeSection == 'admin' ? 'page' : null}">Управление каталогом</a>
             </div>
-            <a th:if="${currentUser == null}" id="login-link" th:href="@{/login}">Войти / Зарегистрироваться</a>
-            <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
-                <button type="submit">Выйти</button>
-            </form>
+            <div class="navigation-actions">
+                <a th:if="${currentUser == null}" id="login-link"
+                   th:href="${activeSection == 'login'} ? @{/login} : @{/login(returnTo=${currentPage})}">Войти / Зарегистрироваться</a>
+                <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form>
+            </div>
         </nav>
-        <script th:if="${currentUser == null}">
-            document.getElementById('login-link').href = '/login?returnTo=' +
-                encodeURIComponent(window.location.pathname + window.location.search);
-        </script>
     </th:block>
 </body>
 </html>

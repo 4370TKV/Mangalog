@@ -10,12 +10,15 @@ import org.springframework.security.web.SecurityFilterChain;
 
 // Правила доступа к страницам, входа и выхода из аккаунта
 @Configuration
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
 	// Правила доступа к страницам и форма входа
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests(auth -> auth
+				// Проверяем роль до остальных правил, включая прямые POST-запросы
+				.requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
 				// Разрешаем гостю открывать главную, форму входа, диагностику и страницу ошибок
 				// Через /error Spring Boot показывает ошибку, поэтому этот адрес тоже доступен гостю
 				.requestMatchers("/", "/login", "/login/back", "/register", "/error", "/db-check").permitAll()
@@ -45,6 +48,8 @@ public class SecurityConfig {
 
 		// После завершения сессии открываем каталог, где читатель уже будет гостем
 		http.logout(logout -> logout.logoutSuccessUrl("/catalog"));
+		// Учитываем активные сессии, чтобы старый логин не оставался в других входах после смены
+		http.sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(sessionRegistry()));
 
 		return http.build();
 	}
@@ -53,6 +58,11 @@ public class SecurityConfig {
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	public org.springframework.security.core.session.SessionRegistry sessionRegistry() {
+		return new org.springframework.security.core.session.SessionRegistryImpl();
 	}
 
 }

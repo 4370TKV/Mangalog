@@ -28,24 +28,31 @@ public class CollectionController {
 	public String index(@RequestParam(defaultValue = "ALL") String section,
 			@RequestParam(defaultValue = "") String q,
 			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
+			@RequestParam(defaultValue = "") String status,
 			@RequestParam(defaultValue = "title") String sort,
 			Principal principal, Model model) {
 		if (principal == null) {
 			return "collection";
 		}
 		String username = principal.getName();
+		if (!status.isBlank() && !manga.releaseStatuses().contains(status)) {
+			throw new IllegalArgumentException("Неизвестный статус выхода");
+		}
 		Map<Long, CollectionEntry> entries = collection.entries(username);
-		model.addAttribute("mangaList", collection.find(username, section, q, genreId, authorId, sort));
+		model.addAttribute("mangaList", collection.find(username, section, q, genreId, authorId, sort).stream()
+				.filter(item -> status.isBlank() || item.status().equals(status)).toList());
 		model.addAttribute("collectionEntries", entries);
 		model.addAttribute("sectionCounts", collection.counts(entries));
 		model.addAttribute("readingStatuses", ReadingStatus.values());
 		model.addAttribute("collectionEmpty", entries.isEmpty());
 		model.addAttribute("authors", manga.authors());
 		model.addAttribute("genres", manga.genres());
+		model.addAttribute("statuses", manga.releaseStatuses());
 		model.addAttribute("section", section);
 		model.addAttribute("q", q);
 		model.addAttribute("genreId", genreId);
 		model.addAttribute("authorId", authorId);
+		model.addAttribute("status", status);
 		model.addAttribute("sort", sort);
 		return "collection";
 	}

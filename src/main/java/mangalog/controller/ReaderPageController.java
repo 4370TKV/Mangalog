@@ -24,18 +24,21 @@ public class ReaderPageController {
 	@GetMapping("/recommendations")
 	public String recommendations(@RequestParam(defaultValue = "") String q,
 			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Long authorId,
+			@RequestParam(defaultValue = "") String status,
 			@RequestParam(defaultValue = "weight") String sort, Principal principal, Model model) {
 		if (principal == null) {
 			return "recommendations";
 		}
-		RecommendationService.Result result = service.find(principal.getName(), q, genreId, authorId, sort);
+		RecommendationService.Result result = service.find(principal.getName(), q, genreId, authorId, status, sort);
 		model.addAttribute("recommendations", result.recommendations());
 		model.addAttribute("recommendationMessage", result.message());
 		model.addAttribute("authors", service.authors());
 		model.addAttribute("genres", service.genres());
+		model.addAttribute("statuses", service.releaseStatuses());
 		model.addAttribute("q", q);
 		model.addAttribute("genreId", genreId);
 		model.addAttribute("authorId", authorId);
+		model.addAttribute("status", status);
 		model.addAttribute("sort", sort);
 		return "recommendations";
 	}

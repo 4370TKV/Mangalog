@@ -42,17 +42,17 @@
         <p th:if="${currentUser == null}">Войдите или зарегистрируйтесь, чтобы вести коллекцию</p>
         <th:block th:if="${currentUser != null}">
         <nav class="sections" aria-label="Разделы коллекции">
-            <a class="section-link" th:href="@{/collection(section='ALL',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='ALL',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'ALL' ? 'page' : null}">Все (<span th:text="${sectionCounts['ALL']}"></span>)</a>
-            <a class="section-link" th:href="@{/collection(section='PLANNED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='PLANNED',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'PLANNED' ? 'page' : null}">В планах (<span th:text="${sectionCounts['PLANNED']}"></span>)</a>
-            <a class="section-link" th:href="@{/collection(section='READING',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='READING',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'READING' ? 'page' : null}">Читаю (<span th:text="${sectionCounts['READING']}"></span>)</a>
-            <a class="section-link" th:href="@{/collection(section='COMPLETED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='COMPLETED',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'COMPLETED' ? 'page' : null}">Прочитано (<span th:text="${sectionCounts['COMPLETED']}"></span>)</a>
-            <a class="section-link" th:href="@{/collection(section='DROPPED',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='DROPPED',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'DROPPED' ? 'page' : null}">Брошено (<span th:text="${sectionCounts['DROPPED']}"></span>)</a>
-            <a class="section-link" th:href="@{/collection(section='FAVORITES',q=${q},genreId=${genreId},authorId=${authorId},sort=${sort})}"
+            <a class="section-link" th:href="@{/collection(section='FAVORITES',q=${q},genreId=${genreId},authorId=${authorId},status=${status},sort=${sort})}"
                th:attr="aria-current=${section == 'FAVORITES' ? 'page' : null}">Любимое (<span th:text="${sectionCounts['FAVORITES']}"></span>)</a>
         </nav>
         <form class="filters" th:action="@{/collection}" method="get">
@@ -67,6 +67,11 @@
                 <select id="authorId" name="authorId"><option value="">Не выбран</option>
                     <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"
                             th:selected="${author.id == authorId}"></option>
+                </select></div>
+            <div class="field"><label for="status">Статус выхода:</label>
+                <select id="status" name="status"><option value="">Не выбран</option>
+                    <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
+                            th:selected="${option == status}"></option>
                 </select></div>
             <div class="field"><label for="sort">Сортировка:</label>
                 <select id="sort" name="sort">
