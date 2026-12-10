@@ -174,6 +174,15 @@
             </div>
 
             <div class="field">
+                <label for="status">Статус выхода:</label>
+                <select id="status" name="status">
+                    <option value="">Не выбран</option>
+                    <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
+                            th:selected="${option == status}"></option>
+                </select>
+            </div>
+
+            <div class="field">
                 <label for="sort">Сортировка:</label>
                 <select id="sort" name="sort">
                     <option value="title" th:selected="${sort == 'title'}">По названию: от А до Я</option>
@@ -192,7 +201,7 @@
         </form>
 
         <div th:if="${#lists.isEmpty(mangaList)}"
-             th:with="hasFilters=${!#strings.isEmpty(q) or genreId != null or authorId != null}">
+             th:with="hasFilters=${!#strings.isEmpty(q) or genreId != null or authorId != null or !#strings.isEmpty(status)}">
             <p class="empty" th:unless="${hasFilters}">В каталоге пока нет манги</p>
             <p class="empty" th:if="${hasFilters}">Манга по вашему запросу не найдена. Измените запрос или сбросьте фильтры</p>
         </div>

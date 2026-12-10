@@ -108,6 +108,7 @@ class RecommendationIntegrationTest {
 		long authorId = jdbc.queryForObject("INSERT INTO authors(name) VALUES (?) RETURNING id", Long.class, prefix + "author");
 		long low = createManga("МангаА", action, drama);
 		long high = createManga("МангаБ", action);
+		jdbc.update("UPDATE manga SET status = 'Завершена' WHERE id = ?", high);
 		jdbc.update("INSERT INTO manga_authors VALUES (?, ?), (?, ?)", low, authorId, high, authorId);
 		collection.setStatus(other, low, mangalog.model.ReadingStatus.PLANNED);
 		collection.setStatus(other, high, mangalog.model.ReadingStatus.PLANNED);
@@ -117,6 +118,8 @@ class RecommendationIntegrationTest {
 		assertEquals(java.util.List.of(low, high), ascending.stream().map(r -> r.manga().id()).toList());
 		var descending = recommendations.find(reader, "МАНГА", action, authorId, "rating").recommendations();
 		assertEquals(java.util.List.of(high, low), descending.stream().map(r -> r.manga().id()).toList());
+		assertEquals(java.util.List.of(high), recommendations.find(reader, "манга", action, authorId,
+				"Завершена", "rating").recommendations().stream().map(r -> r.manga().id()).toList());
 		mvc.perform(get("/recommendations").with(user(reader))
 				.param("q", "манга").param("genreId", String.valueOf(action))
 				.param("authorId", String.valueOf(authorId)).param("sort", "rating_asc"))

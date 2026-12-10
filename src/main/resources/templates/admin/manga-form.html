@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mangaId == null ? 'Добавить мангу — Мангалог' : 'Изменить мангу — Мангалог'}">Манга — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('admin')}"></th:block>
+    <main>
+        <h1 th:text="${mangaId == null ? 'Добавить мангу' : 'Изменить мангу'}"></h1>
+        <p><a th:href="@{/admin/manga}">К списку манги</a></p>
+        <p class="error" th:if="${fieldErrors != null and fieldErrors['form'] != null}" th:text="${fieldErrors['form']}"></p>
+        <form th:action="${mangaId == null ? '/admin/manga' : '/admin/manga/' + mangaId}" method="post">
+            <input type="hidden" name="mangaId" th:value="${mangaId}">
+            <div class="form-row">
+                <label for="title">Название</label>
+                <input id="title" name="title" type="text" th:value="${form.title}">
+                <p class="error" th:if="${fieldErrors != null and fieldErrors['title'] != null}" th:text="${fieldErrors['title']}"></p>
+            </div>
+            <div class="form-row">
+                <label for="description">Описание</label>
+                <textarea id="description" name="description" th:text="${form.description}"></textarea>
+            </div>
+            <div class="form-row">
+                <label for="releaseYear">Год выпуска</label>
+                <input id="releaseYear" name="releaseYear" type="number" th:value="${form.releaseYear}">
+                <p class="error" th:if="${fieldErrors != null and fieldErrors['releaseYear'] != null}" th:text="${fieldErrors['releaseYear']}"></p>
+            </div>
+            <div class="form-row">
+                <label for="status">Статус выхода</label>
+                <select id="status" name="status">
+                    <option value="">Не выбран</option>
+                    <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
+                            th:selected="${option == form.status}"></option>
+                </select>
+                <p class="error" th:if="${fieldErrors != null and fieldErrors['status'] != null}" th:text="${fieldErrors['status']}"></p>
+            </div>
+            <div class="form-row">
+                <p class="selected-names"><strong>Авторы:</strong>
+                    <span th:if="${#lists.isEmpty(selectedAuthorNames)}">не выбраны</span>
+                    <span th:each="name, loop : ${selectedAuthorNames}"><span th:text="${name}"></span><span th:unless="${loop.last}">, </span></span>
+                </p>
+                <details class="multi-picker" th:unless="${authorsEmpty}"
+                         th:attr="open=${authorQuery != null and !authorQuery.isBlank() ? 'open' : null}">
+                    <summary>Выбрать авторов</summary>
+                    <div class="picker-panel">
+                        <label for="author-query">Поиск автора</label>
+                        <div class="picker-search-row">
+                            <input id="author-query" type="search" name="authorQuery" th:value="${authorQuery}">
+                            <button type="submit" th:formaction="@{/admin/manga/preview}">Найти</button>
+                        </div>
+                        <p th:if="${#lists.isEmpty(authors)}">Авторы не найдены</p>
+                        <div class="picker-options">
+                            <label th:each="author : ${authors}">
+                                <input type="checkbox" name="authorIds" th:value="${author.id}"
+                                       th:checked="${form.authorIds != null and #lists.contains(form.authorIds, author.id)}">
+                                <span th:text="${author.name}"></span>
+                            </label>
+                        </div>
+                        <div class="picker-actions">
+                            <button type="submit" name="confirmSelection" value="1"
+                                    th:formaction="@{/admin/manga/preview}">Подтвердить</button>
+                            <button type="submit" name="clearSelection" value="authors"
+                                    th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
+                        </div>
+                    </div>
+                </details>
+                <p th:if="${authorsEmpty}">Сначала <a th:href="@{/admin/authors}">добавьте автора</a></p>
+                <p class="error" th:if="${fieldErrors != null and fieldErrors['authorIds'] != null}" th:text="${fieldErrors['authorIds']}"></p>
+            </div>
+            <div class="form-row">
+                <p class="selected-names"><strong>Жанры:</strong>
+                    <span th:if="${#lists.isEmpty(selectedGenreNames)}">не выбраны</span>
+                    <span th:each="name, loop : ${selectedGenreNames}"><span th:text="${name}"></span><span th:unless="${loop.last}">, </span></span>
+                </p>
+                <details class="multi-picker" th:unless="${genresEmpty}"
+                         th:attr="open=${genreQuery != null and !genreQuery.isBlank() ? 'open' : null}">
+                    <summary>Выбрать жанры</summary>
+                    <div class="picker-panel">
+                        <label for="genre-query">Поиск жанра</label>
+                        <div class="picker-search-row">
+                            <input id="genre-query" type="search" name="genreQuery" th:value="${genreQuery}">
+                            <button type="submit" th:formaction="@{/admin/manga/preview}">Найти</button>
+                        </div>
+                        <p th:if="${#lists.isEmpty(genres)}">Жанры не найдены</p>
+                        <div class="picker-options">
+                            <label th:each="genre : ${genres}">
+                                <input type="checkbox" name="genreIds" th:value="${genre.id}"
+                                       th:checked="${form.genreIds != null and #lists.contains(form.genreIds, genre.id)}">
+                                <span th:text="${genre.name}"></span>
+                            </label>
+                        </div>
+                        <div class="picker-actions">
+                            <button type="submit" name="confirmSelection" value="1"
+                                    th:formaction="@{/admin/manga/preview}">Подтвердить</button>
+                            <button type="submit" name="clearSelection" value="genres"
+                                    th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
+                        </div>
+                    </div>
+                </details>
+                <p th:if="${genresEmpty}">Сначала <a th:href="@{/admin/genres}">добавьте жанр</a></p>
+                <p class="error" th:if="${fieldErrors != null and fieldErrors['genreIds'] != null}" th:text="${fieldErrors['genreIds']}"></p>
+            </div>
+            <div class="form-actions">
+                <button type="submit">Сохранить</button>
+                <a class="button-link" th:href="@{/admin/manga}">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

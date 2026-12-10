@@ -79,6 +79,17 @@ class CatalogIntegrationTest {
 		mvc.perform(get("/css/missing.css")).andExpect(status().isNotFound());
 	}
 
+	@Test
+	void filtersCatalogByReleaseStatus() throws Exception {
+		String suffix = UUID.randomUUID().toString().substring(0, 8);
+		jdbc.update("INSERT INTO manga(title, release_year, status) VALUES (?, 2024, 'Выходит'), (?, 2024, 'Завершена')",
+				"status_running_" + suffix, "status_done_" + suffix);
+		mvc.perform(get("/catalog").param("q", suffix).param("status", "Завершена"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("status_done_" + suffix)))
+				.andExpect(content().string(not(containsString("status_running_" + suffix))));
+	}
+
 	// Проверяем имя автора в карточке и выбор произведения через фильтр каталога
 	@Test
 	void mangaKeepsAuthorWithoutAuthorPageLink() throws Exception {

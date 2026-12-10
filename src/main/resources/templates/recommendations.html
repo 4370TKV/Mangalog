@@ -89,6 +89,13 @@
                                 th:selected="${author.id == authorId}"></option>
                     </select>
                 </div>
+                <div class="field"><label for="status">Статус выхода:</label>
+                    <select id="status" name="status">
+                        <option value="">Не выбран</option>
+                        <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
+                                th:selected="${option == status}"></option>
+                    </select>
+                </div>
                 <div class="field"><label for="sort">Сортировка:</label>
                     <select id="sort" name="sort">
                         <option value="weight" th:selected="${sort == 'weight'}">По соответствию</option>

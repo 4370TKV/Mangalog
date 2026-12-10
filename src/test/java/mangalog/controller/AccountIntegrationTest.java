@@ -123,7 +123,8 @@ class AccountIntegrationTest {
 	// Для обоих обработчиков нужны вход и корректный CSRF-токен
 	@Test
 	void guestAndMissingCsrfAreRejected() throws Exception {
-		for (String path : new String[]{"/account/username", "/account/password"}) {
+		mvc.perform(get("/account")).andExpect(status().is3xxRedirection());
+		for (String path : new String[]{"/account/username", "/account/password", "/account/update"}) {
 			mvc.perform(post(path).with(csrf())).andExpect(status().is3xxRedirection());
 			mvc.perform(post(path).with(user(reader))).andExpect(status().isForbidden());
 		}
@@ -162,6 +163,34 @@ class AccountIntegrationTest {
 		mvc.perform(get("/collection").session(secondSession));
 		assertTrue(secondSession.isInvalid());
 		mvc.perform(get("/collection").session(firstSession)).andExpect(status().isOk());
+	}
+
+	@Test
+	void combinedFormChangesOnlyRequestedFields() throws Exception {
+		String oldHash = users.findByUsername(reader).getPasswordHash();
+		String renamed = prefix + "new";
+		mvc.perform(post("/account/update").with(user(reader)).with(csrf())
+				.param("newUsername", renamed).param("newPassword", ""))
+				.andExpect(redirectedUrl("/account"))
+				.andExpect(flash().attribute("accountMessage", "Изменения сохранены"));
+		assertEquals(oldHash, users.findByUsername(renamed).getPasswordHash());
+		mvc.perform(post("/account/update").with(user(renamed)).with(csrf())
+				.param("newUsername", renamed).param("currentPassword", password)
+				.param("newPassword", "newpass123"))
+				.andExpect(redirectedUrl("/account"))
+				.andExpect(flash().attribute("accountMessage", "Изменения сохранены"));
+		assertTrue(encoder.matches("newpass123", users.findByUsername(renamed).getPasswordHash()));
+	}
+
+	@Test
+	void wrongCurrentPasswordKeepsBothFields() throws Exception {
+		String renamed = prefix + "new";
+		mvc.perform(post("/account/update").with(user(reader)).with(csrf())
+				.param("newUsername", renamed).param("currentPassword", "wrong")
+				.param("newPassword", "newpass123"))
+				.andExpect(flash().attribute("accountError", "Неверный текущий пароль"));
+		assertNull(users.findByUsername(renamed));
+		assertTrue(encoder.matches(password, users.findByUsername(reader).getPasswordHash()));
 	}
 
 }

@@ -70,6 +70,12 @@ public class UserRepository {
 				newHash, id, oldHash) == 1;
 	}
 
+	// Логин и пароль меняем одним запросом, чтобы сохранить оба поля вместе
+	public boolean changeCredentials(long id, String oldHash, String username, String newHash) {
+		return jdbcTemplate.update("UPDATE users SET username = ?, password_hash = ? WHERE id = ? AND password_hash = ?",
+				username, newHash, id, oldHash) == 1;
+	}
+
 	// Роль администратора задаётся только при развёртывании, обычная регистрация её не принимает
 	public boolean createAdmin(String username, String hash) {
 		return jdbcTemplate.update("INSERT INTO users(username,password_hash,role) VALUES (?,?,'ADMIN') ON CONFLICT(username) DO NOTHING",

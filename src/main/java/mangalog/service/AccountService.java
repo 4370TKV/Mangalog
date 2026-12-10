@@ -46,6 +46,41 @@ public class AccountService {
 				? AccountResult.OK : AccountResult.WRONG_PASSWORD;
 	}
 
+	// Проверяем оба новых значения до единого обновления учётной записи
+	public AccountResult changeCredentials(String currentUsername, String newUsername,
+			String currentPassword, String newPassword) {
+		if (!UserValidation.validUsername(newUsername)) {
+			return AccountResult.INVALID_USERNAME;
+		}
+		User user = currentUser(currentUsername);
+		User occupied = repository.findByUsername(newUsername);
+		if (occupied != null && !occupied.getId().equals(user.getId())) {
+			return AccountResult.TAKEN;
+		}
+		boolean passwordChanged = newPassword != null && !newPassword.isEmpty();
+		if (passwordChanged) {
+			if (currentPassword == null || !encoder.matches(currentPassword, user.getPasswordHash())) {
+				return AccountResult.WRONG_PASSWORD;
+			}
+			if (UserValidation.passwordTooShort(newPassword)) {
+				return AccountResult.PASSWORD_TOO_SHORT;
+			}
+			if (UserValidation.passwordTooLong(newPassword)) {
+				return AccountResult.PASSWORD_TOO_LONG;
+			}
+		}
+		if (newUsername.equals(currentUsername) && !passwordChanged) {
+			return AccountResult.OK;
+		}
+		String hash = passwordChanged ? encoder.encode(newPassword) : user.getPasswordHash();
+		try {
+			return repository.changeCredentials(user.getId(), user.getPasswordHash(), newUsername, hash)
+					? AccountResult.OK : AccountResult.WRONG_PASSWORD;
+		} catch (org.springframework.dao.DuplicateKeyException exception) {
+			return AccountResult.TAKEN;
+		}
+	}
+
 	// Отсутствие пользователя означает, что текущий вход уже недействителен
 	private User currentUser(String username) {
 		User user = repository.findByUsername(username);

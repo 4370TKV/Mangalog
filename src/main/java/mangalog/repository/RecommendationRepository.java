@@ -40,6 +40,10 @@ public class RecommendationRepository {
 
 	// Применяем поиск и фильтры до ограничения десятью результатами
 	public Map<Long, Long> candidates(String username, String q, Long genreId, Long authorId, String sort) {
+		return candidates(username, q, genreId, authorId, "", sort);
+	}
+
+	public Map<Long, Long> candidates(String username, String q, Long genreId, Long authorId, String status, String sort) {
 		String sql = "WITH weights AS (" + WEIGHTS + """
 			), candidates AS (
 			    SELECT mg.manga_id, SUM(w.weight) AS weight
@@ -68,6 +72,10 @@ public class RecommendationRepository {
 		if (authorId != null) {
 			sql += " AND EXISTS (SELECT 1 FROM manga_authors ma WHERE ma.manga_id = m.id AND ma.author_id = ?)";
 			parameters.add(authorId);
+		}
+		if (!status.isBlank()) {
+			sql += " AND m.status = ?";
+			parameters.add(status);
 		}
 		sql += switch (sort) {
 			case "weight" -> " ORDER BY c.weight DESC, r.average_rating DESC NULLS LAST, m.id";

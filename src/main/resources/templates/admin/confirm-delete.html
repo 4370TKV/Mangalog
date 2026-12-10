@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение удаления — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+    <th:block th:replace="~{fragments/header :: header('admin')}"></th:block>
+    <main>
+        <h1>Подтверждение удаления</h1>
+        <p>Вы точно хотите удалить <span th:text="${itemKind}"></span> «<span th:text="${itemName}"></span>»?</p>
+        <div class="form-actions">
+            <form th:action="${cancelLink}" method="get">
+                <button type="submit">Отмена</button>
+            </form>
+            <form th:action="${removeAction}" method="post">
+                <button type="submit">Удалить</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
