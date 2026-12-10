@@ -33,6 +33,7 @@ public class DbUserDetailsService implements UserDetailsService {
 		return org.springframework.security.core.userdetails.User
 				.withUsername(user.getUsername())
 				.password(user.getPasswordHash())
+				.roles(user.getRole().equals("ADMIN") ? new String[]{"ADMIN", "READER"} : new String[]{"READER"})
 				.build();
 	}
 

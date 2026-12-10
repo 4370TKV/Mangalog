@@ -22,4 +22,17 @@ public class AuthorRepository {
 		return jdbc.query(sql, (row, number) -> new Author(row.getLong("id"), row.getString("name")));
 	}
 
+	// Уникальность имени и запрет удаления используемой записи проверяет PostgreSQL
+	public long add(String name) {
+		return jdbc.queryForObject("INSERT INTO authors(name) VALUES (?) RETURNING id", Long.class, name);
+	}
+
+	public boolean rename(long id, String name) {
+		return jdbc.update("UPDATE authors SET name = ? WHERE id = ?", name, id) == 1;
+	}
+
+	public boolean remove(long id) {
+		return jdbc.update("DELETE FROM authors WHERE id = ?", id) == 1;
+	}
+
 }

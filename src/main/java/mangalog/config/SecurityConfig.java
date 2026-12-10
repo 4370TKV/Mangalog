@@ -10,12 +10,15 @@ import org.springframework.security.web.SecurityFilterChain;
 
 // Правила доступа к страницам, входа и выхода из аккаунта
 @Configuration
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
 	// Правила доступа к страницам и форма входа
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.authorizeHttpRequests(auth -> auth
+				// Проверяем роль до остальных правил, включая прямые POST-запросы
+				.requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
 				// Разрешаем гостю открывать главную, форму входа, диагностику и страницу ошибок
 				// Через /error Spring Boot показывает ошибку, поэтому этот адрес тоже доступен гостю
 				.requestMatchers("/", "/login", "/login/back", "/register", "/error", "/db-check").permitAll()
