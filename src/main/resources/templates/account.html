@@ -5,59 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Смена логина и пароля — Мангалог</title>
     <th:block th:replace="~{fragments/header :: styles}"></th:block>
-    <style>
-        body {
-            margin: 0;
-            font-size: 20px;
-            font-family: Arial, sans-serif;
-            color: black;
-            background: white;
-        }
-        main { padding: 24px 20px; }
-        h1 { margin: 0; font-size: 32px; }
-        .message-space {
-            min-height: 68px;
-            display: flex;
-            align-items: center;
-        }
-        .message-space p { margin: 0; }
-        .error { color: red; }
-        .ok { color: green; }
-        .field {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-        .field label { width: 185px; }
-        .field input {
-            box-sizing: border-box;
-            width: 300px;
-            max-width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #767676;
-            border-radius: 0;
-            font-size: 18px;
-            font-family: inherit;
-        }
-        #current-password-row { display: none; }
-        form:has(#newPassword:not(:placeholder-shown)) #current-password-row { display: flex; }
-        button {
-            padding: 8px 16px;
-            border: 1px solid #767676;
-            border-radius: 0;
-            font-size: 18px;
-            font-family: inherit;
-            background: #eee;
-        }
-        @media (max-width: 600px) {
-            main { padding-left: 12px; padding-right: 12px; }
-            .field { align-items: flex-start; flex-direction: column; gap: 6px; }
-            .field label { width: auto; }
-        }
-    </style>
 </head>
-<body>
+<body class="account-page form-page">
     <th:block th:replace="~{fragments/header :: header('account')}"></th:block>
     <main>
         <h1>Смена логина/пароля</h1>

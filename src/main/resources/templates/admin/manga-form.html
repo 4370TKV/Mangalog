@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${mangaId == null ? 'Добавить мангу — Мангалог' : 'Изменить мангу — Мангалог'}">Манга — Мангалог</title>
     <th:block th:replace="~{fragments/header :: styles}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=2)}">
 </head>
-<body>
+<body class="admin-page admin-manga-form-page">
     <th:block th:replace="~{fragments/header :: header('admin')}"></th:block>
     <main>
         <h1 th:text="${mangaId == null ? 'Добавить мангу' : 'Изменить мангу'}"></h1>
-        <p><a th:href="@{/admin/manga}">К списку манги</a></p>
         <p class="error" th:if="${fieldErrors != null and fieldErrors['form'] != null}" th:text="${fieldErrors['form']}"></p>
-        <form th:action="${mangaId == null ? '/admin/manga' : '/admin/manga/' + mangaId}" method="post">
+        <form class="manga-editor" th:action="${mangaId == null ? '/admin/manga' : '/admin/manga/' + mangaId}" method="post">
             <input type="hidden" name="mangaId" th:value="${mangaId}">
+            <div class="manga-form-left">
             <div class="form-row">
                 <label for="title">Название</label>
                 <input id="title" name="title" type="text" th:value="${form.title}">
@@ -29,6 +29,12 @@
                 <input id="releaseYear" name="releaseYear" type="number" th:value="${form.releaseYear}">
                 <p class="error" th:if="${fieldErrors != null and fieldErrors['releaseYear'] != null}" th:text="${fieldErrors['releaseYear']}"></p>
             </div>
+            <div class="form-actions">
+                <button class="button-primary" type="submit">Сохранить</button>
+                <a class="button-link" th:href="@{/admin/manga}">Отмена</a>
+            </div>
+            </div>
+            <div class="manga-form-right">
             <div class="form-row">
                 <label for="status">Статус выхода</label>
                 <select id="status" name="status">
@@ -43,7 +49,7 @@
                     <span th:if="${#lists.isEmpty(selectedAuthorNames)}">не выбраны</span>
                     <span th:each="name, loop : ${selectedAuthorNames}"><span th:text="${name}"></span><span th:unless="${loop.last}">, </span></span>
                 </p>
-                <details class="multi-picker" th:unless="${authorsEmpty}"
+                <details class="multi-picker" name="manga-pickers" th:unless="${authorsEmpty}"
                          th:attr="open=${authorQuery != null and !authorQuery.isBlank() ? 'open' : null}">
                     <summary>Выбрать авторов</summary>
                     <div class="picker-panel">
@@ -76,7 +82,7 @@
                     <span th:if="${#lists.isEmpty(selectedGenreNames)}">не выбраны</span>
                     <span th:each="name, loop : ${selectedGenreNames}"><span th:text="${name}"></span><span th:unless="${loop.last}">, </span></span>
                 </p>
-                <details class="multi-picker" th:unless="${genresEmpty}"
+                <details class="multi-picker" name="manga-pickers" th:unless="${genresEmpty}"
                          th:attr="open=${genreQuery != null and !genreQuery.isBlank() ? 'open' : null}">
                     <summary>Выбрать жанры</summary>
                     <div class="picker-panel">
@@ -104,9 +110,6 @@
                 <p th:if="${genresEmpty}">Сначала <a th:href="@{/admin/genres}">добавьте жанр</a></p>
                 <p class="error" th:if="${fieldErrors != null and fieldErrors['genreIds'] != null}" th:text="${fieldErrors['genreIds']}"></p>
             </div>
-            <div class="form-actions">
-                <button type="submit">Сохранить</button>
-                <a class="button-link" th:href="@{/admin/manga}">Отмена</a>
             </div>
         </form>
     </main>

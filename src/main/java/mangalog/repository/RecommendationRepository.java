@@ -83,8 +83,8 @@ public class RecommendationRepository {
 			case "title_desc" -> " ORDER BY m.title DESC, m.id";
 			case "year" -> " ORDER BY m.release_year DESC, m.title, m.id";
 			case "year_asc" -> " ORDER BY m.release_year ASC, m.title, m.id";
-			case "rating" -> " ORDER BY r.average_rating DESC NULLS LAST, m.title, m.id";
-			case "rating_asc" -> " ORDER BY r.average_rating ASC NULLS LAST, m.title, m.id";
+			case "rating" -> " ORDER BY r.average_rating DESC NULLS LAST, c.weight DESC, m.id";
+			case "rating_asc" -> " ORDER BY r.average_rating ASC NULLS LAST, c.weight DESC, m.id";
 			default -> throw new IllegalArgumentException("Неизвестная сортировка");
 		};
 		sql += " LIMIT 10";
