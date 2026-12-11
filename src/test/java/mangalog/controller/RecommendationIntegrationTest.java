@@ -160,6 +160,20 @@ class RecommendationIntegrationTest {
 		assertEquals(1, result.get(1).manga().ratingCount());
 	}
 
+	@Test
+	void unratedCandidatesKeepRelevanceOrderWhenSortingByRating() {
+		for (int i = 0; i < 12; i++) {
+			createManga("candidate" + i, action);
+		}
+		createManga("strong", action, drama);
+		var expected = recommendations.find(reader).recommendations().stream().map(r -> r.manga().id()).toList();
+		assertEquals(10, expected.size());
+		assertEquals(expected, recommendations.find(reader, "", null, null, "rating")
+				.recommendations().stream().map(r -> r.manga().id()).toList());
+		assertEquals(expected, recommendations.find(reader, "", null, null, "rating_asc")
+				.recommendations().stream().map(r -> r.manga().id()).toList());
+	}
+
 	// Ограничение применяем после сортировки, поэтому поздно добавленная сильная рекомендация остаётся
 	@Test
 	void limitsToFirstTen() {

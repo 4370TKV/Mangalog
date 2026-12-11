@@ -5,97 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${manga.title + ' — Мангалог'}">Манга — Мангалог</title>
     <th:block th:replace="~{fragments/header :: styles}"></th:block>
-    <style>
-        body {
-            margin: 0;
-            font-size: 20px;
-            font-family: Arial;
-            color: black;
-            background: white;
-        }
-        button {
-            padding: 6px 10px;
-            border: 1px solid #767676;
-            border-radius: 0;
-            font-size: inherit;
-            font-family: inherit;
-            color: black;
-            background: #eee;
-        }
-        a, button {
-            cursor: default;
-        }
-        main {
-            box-sizing: border-box;
-            max-width: 1000px;
-            padding: 24px 20px;
-            padding-left: 40px;
-            overflow-wrap: anywhere;
-        }
-        h1 {
-            margin: 0 0 24px;
-            font-size: 34px;
-        }
-        .details {
-            display: grid;
-            grid-template-columns: 150px minmax(0, 1fr);
-            gap: 14px 20px;
-            margin: 0;
-        }
-        dt {
-            font-weight: bold;
-        }
-        dd {
-            margin: 0;
-        }
-        .authors {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-        .authors li + li {
-            margin-top: 6px;
-        }
-        .description {
-            margin-top: 28px;
-        }
-        h2 {
-            margin: 0 0 12px;
-            font-size: 24px;
-        }
-        .description p {
-            margin: 0;
-            line-height: 1.5;
-            white-space: pre-wrap;
-        }
-        .collection-controls { margin-top: 32px; }
-        .collection-controls form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
-        .collection-controls select { padding: 6px 10px; border: 1px solid #767676; border-radius: 0; font: inherit; background: white; }
-        .rating-controls { margin-top: 32px; }
-        .rating-controls form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
-        .rating-controls input[type="range"] { width: 240px; accent-color: #767676; }
-        @media (max-width: 600px) {
-            main {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-            main {
-                padding-left: 24px;
-            }
-            .details {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 8px;
-            }
-            dd + dt {
-                margin-top: 12px;
-            }
-        }
-    </style>
 </head>
-<body th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
+<body class="manga-page" th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
     <th:block th:replace="~{fragments/header :: header(null)}"></th:block>
 
     <main>
+        <div class="manga-info">
         <h1 th:text="${manga.title}"></h1>
 
         <dl class="details">
@@ -112,7 +27,7 @@
                         th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span>
             </dd>
 
-            <dt>Год выхода:</dt>
+            <dt>Год выпуска:</dt>
             <dd th:text="${manga.releaseYear}"></dd>
 
             <dt>Статус:</dt>
@@ -132,6 +47,8 @@
             <h2>Описание</h2>
             <p th:text="${manga.description}"></p>
         </section>
+        </div>
+        <div class="manga-personal" th:if="${currentUser != null}">
         <section class="collection-controls" th:if="${currentUser != null}">
             <h2>Моя коллекция</h2>
             <form th:action="@{/collection/{id}/status(id=${manga.id})}" method="post">
@@ -157,21 +74,26 @@
             <p th:if="${collectionEntry == null}">Для оценки манги добавьте её в коллекцию.</p>
             <th:block th:if="${collectionEntry != null}">
                 <p th:if="${userRating != null}">Ваша оценка: <span th:text="${userRating.score}"></span> из 10</p>
-                <form th:action="@{/ratings/{mangaId}(mangaId=${manga.id})}" method="post">
-                    <label for="score">Оценка:</label>
-                    <span>1</span>
-                    <input id="score" name="score" type="range" min="1" max="10" step="1"
-                           th:value="${userRating != null ? userRating.score : 5}"
-                           oninput="document.getElementById('scoreValue').value = this.value">
-                    <span>10</span>
-                    <output id="scoreValue" for="score" th:text="${userRating != null ? userRating.score : 5}"></output>
-                    <button type="submit" th:text="${userRating == null ? 'Сохранить оценку' : 'Изменить оценку'}"></button>
+                <form id="rating-form" th:action="@{/ratings/{mangaId}(mangaId=${manga.id})}" method="post">
+                    <fieldset class="score-options">
+                        <legend>Оценка:</legend>
+                        <label th:each="value : ${#numbers.sequence(1, 10)}">
+                            <input name="score" type="radio" th:value="${value}" required
+                                   th:checked="${value == (userRating != null ? userRating.score : 5)}">
+                            <span th:text="${value}"></span>
+                        </label>
+                    </fieldset>
+
                 </form>
+                <div class="rating-actions">
                 <form th:if="${userRating != null}" th:action="@{/ratings/{mangaId}/remove(mangaId=${manga.id})}" method="post">
-                    <button type="submit">Удалить оценку</button>
+                    <button class="button-light" type="submit">Удалить оценку</button>
                 </form>
+                <button class="button-primary" type="submit" form="rating-form" th:text="${userRating == null ? 'Сохранить оценку' : 'Изменить оценку'}"></button>
+                </div>
             </th:block>
         </section>
+        </div>
     </main>
 </body>
 </html>

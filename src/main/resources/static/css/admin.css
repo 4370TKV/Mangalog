@@ -1,43 +1,97 @@
-body { margin: 0; font: 20px Arial; color: black; background: white; }
-main { padding: 24px 20px 24px 40px; }
-h1 { margin: 0 0 24px; font-size: 34px; }
-h2 { font-size: 24px; }
-.admin-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
-.admin-nav a, .button-link, button, input, select, textarea {
-    box-sizing: border-box; padding: 6px 10px; border: 1px solid #767676;
-    border-radius: 0; font: inherit; color: black;
-}
-.admin-nav a, .button-link, button { background: #eee; text-decoration: none; cursor: default; }
-.admin-nav [aria-current="page"] { background: #d5d5d5; }
-input, select, textarea { background: white; }
-.message { margin: 16px 0; }
-.error { color: #b00020; }
-.results { overflow-x: auto; }
-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
-th, td { padding: 10px 12px; border-bottom: 1px solid #ccc; vertical-align: top; overflow-wrap: anywhere; }
-.row-actions, .rename-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Административные вкладки и фильтры */
+.admin-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.admin-nav a { min-width: 120px; }
+.admin-nav [aria-current="page"] { background: var(--blue); border-color: #7e9fc9; font-weight: 600; }
+.admin-catalog-page main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-content: start; align-items: start; }
+.admin-catalog-page .admin-nav { grid-column: 1; margin: 0; }
+.admin-catalog-page main > :not(.admin-filters) { grid-column: 1; }
+.admin-catalog-page main > p { margin: 0; }
+.admin-catalog-page .add-manga-action { padding-top: 10px; }
+.admin-catalog-page .admin-filters { grid-column: 2; grid-row: 1 / span 6; margin: 0; flex-direction: column; }
+.admin-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 20px; margin: 20px 0; padding: 20px; background: #f5f8fe; border: 1px solid var(--line); border-radius: var(--radius); }
+.admin-filters label { display: flex; flex-direction: column; gap: 10px; font-size: 14px; font-weight: 600; }
+.admin-filters input, .admin-filters select { font-size: 16px; font-weight: 400; }
+.admin-catalog-page .admin-filters > * { width: 100%; }
+.row-actions, .rename-form, .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .row-actions form { margin: 0; }
-.dictionary-table { table-layout: fixed; }
-.dictionary-table th:first-child { width: 35%; }
-.dictionary-name { width: 260px; max-width: 100%; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.admin-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 24px 0; }
-.admin-filters label { display: flex; flex-direction: column; gap: 5px; }
-.admin-filters select { max-width: 260px; }
-.multi-picker { width: min(100%, 520px); margin-bottom: 8px; }
-.multi-picker summary { box-sizing: border-box; padding: 6px 10px; border: 1px solid #767676; background: #eee; cursor: default; }
-.picker-panel { padding: 10px; border: 1px solid #767676; border-top: 0; background: white; }
-.picker-search-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
-.picker-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.picker-search-row input { flex: 1 1 220px; width: auto !important; }
-.selected-names { margin: 0 0 8px; }
-.picker-options { max-height: 240px; overflow-y: auto; }
-.picker-options label { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.admin-catalog-page .row-actions { flex-wrap: nowrap; }
+.admin-catalog-page .row-actions .button-link { padding: 10px 6px; white-space: nowrap; }
+.admin-title-column { width: 20%; }
+.admin-authors-column { width: 18%; }
+.admin-genres-column { width: 18%; }
+.admin-year-column { width: 11%; }
+.admin-status-column { width: 15%; }
+.admin-actions-column { width: 18%; }
+.dictionary-name { max-width: 100%; }
+.admin-dictionary-page .admin-nav { margin-bottom: 12px; }
+.dictionary-messages { min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
+.dictionary-messages .message { margin: 0; }
+.dictionary-toolbar { display: grid; grid-template-columns: minmax(0, 610px) minmax(0, 1fr); gap: 30px; align-items: end; }
+.dictionary-create h2 { margin: 0 0 12px; }
+.dictionary-create form { display: grid; grid-template-columns: 120px 240px auto; align-items: center; justify-content: start; gap: 10px; }
+.dictionary-create label { white-space: nowrap; }
+.dictionary-create .dictionary-name { width: 240px !important; }
+.admin-dictionary-page .admin-filters { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 320px) auto auto; justify-content: end; align-items: end; gap: 10px; margin: 0; padding: 0; border: 0; background: transparent; }
+.admin-dictionary-page .admin-filters label { min-width: 0; }
+.admin-dictionary-page .admin-filters button, .admin-dictionary-page .admin-filters .button-link { padding-inline: 10px; }
+.admin-dictionary-page .admin-filters button[type="submit"] { background: #e8f0fc; border-color: #a9bfdc; color: var(--ink); }
+.admin-dictionary-page .admin-filters button[type="submit"]:hover { background: var(--blue); border-color: #7e9fc9; }
+.dictionary-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; padding: 0; margin: 25px 0 0; list-style: none; }
+.dictionary-item { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: var(--radius); }
+.dictionary-item-name { margin: 0 0 12px; font-weight: 600; }
+.dictionary-item .rename-form { flex: 1 1 300px; min-width: 0; }
+.dictionary-item .dictionary-name { flex: 1 1 160px; width: auto !important; }
+/* Поля карточки манги в двух колонках */
+.admin-manga-form-page main { display: block; }
+.admin-manga-form-page h1 { margin: 0 0 20px; }
+.admin-manga-form-page main > .error, .manga-editor { grid-column: 1 / -1; }
+.manga-editor { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 560px); justify-content: start; gap: 60px; align-items: start; font-size: 18px; }
+.manga-editor input, .manga-editor select, .manga-editor textarea, .manga-editor button, .manga-editor .button-link { font-size: 18px; }
+.manga-form-left, .manga-form-right { min-width: 0; }
+.form-row { margin-bottom: 20px; }
+.form-row > label { display: block; margin-bottom: 10px; font-weight: 600; }
+.form-row .error { margin: 10px 0 0; }
+.manga-editor .form-row { margin-bottom: 12px; }
+.manga-editor .form-actions { margin-top: 60px; }
+.manga-editor textarea { width: 100%; height: 200px; min-height: 200px; }
+.manga-editor #releaseYear { max-width: 180px; }
+.manga-editor #status { max-width: 300px; }
+.multi-picker { position: relative; width: min(100%, 460px); }
+.multi-picker summary { padding: 10px 20px; border: 1px solid #a9bfdc; border-radius: var(--radius); background: #e8f0fc; cursor: pointer; }
+.multi-picker summary:hover { background: var(--blue); }
+.multi-picker[open] summary { border-radius: var(--radius) var(--radius) 0 0; }
+.picker-panel { position: absolute; z-index: 5; top: 100%; width: 100%; padding: 15px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); background: white; box-shadow: 0 10px 20px rgb(32 48 71 / 12%); }
+.picker-search-row, .picker-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.picker-search-row { flex-wrap: nowrap; }
+.picker-search-row input { flex: 1 1 auto; min-width: 0; width: auto !important; }
+.picker-search-row button { flex: 0 0 auto; }
+.picker-actions { margin: 15px 0 0; }
+.picker-options { max-height: 160px; overflow-y: auto; }
+.picker-options label { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius); cursor: pointer; }
+.picker-options label:hover { background: #edf3fc; }
+.picker-options label:has(input:checked) { background: #e8f0fc; }
 .picker-options input { margin: 0; }
-.picker-options input:checked + span { font-weight: bold; }
-.form-row { margin: 0 0 18px; }
-.form-row > label { display: block; margin-bottom: 6px; }
-.form-row input[type="text"], .form-row input[type="number"], .form-row select, textarea { width: min(100%, 520px); }
-textarea { min-height: 120px; resize: vertical; }
-.form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-@media (max-width: 600px) { main { padding: 24px 12px; } }
+.selected-names { margin-bottom: 10px; }
+/* Подтверждение удаления по центру */
+.admin-confirm-delete-page main { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px; }
+.admin-confirm-delete-page h1, .admin-confirm-delete-page main > p { margin: 0; max-width: 760px; }
+.admin-confirm-delete-page .form-actions { justify-content: center; }
+@media (max-width: 1200px) {
+    .admin-catalog-page main { grid-template-columns: minmax(0, 1fr); }
+    .admin-catalog-page .admin-filters { grid-column: 1; grid-row: auto; order: -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-catalog-page .admin-nav { order: -2; }
+    .manga-editor { gap: 40px; }
+    .dictionary-toolbar { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .admin-dictionary-page .admin-filters { justify-content: start; }
+}
+@media (max-width: 800px) {
+    .manga-editor { grid-template-columns: minmax(0, 1fr); }
+    .manga-form-right { grid-row: 1; }
+    .picker-panel { position: static; }
+}
+@media (max-width: 600px) {
+    .admin-catalog-page .admin-filters { grid-template-columns: minmax(0, 1fr); }
+    .admin-dictionary-page .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dictionary-items { grid-template-columns: minmax(0, 1fr); }
+    .dictionary-create form { grid-template-columns: minmax(0, 1fr); }
+}

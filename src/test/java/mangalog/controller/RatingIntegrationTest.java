@@ -99,8 +99,9 @@ class RatingIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("8,0")))
 				.andExpect(content().string(containsString("Ваша оценка:")))
-				.andExpect(content().string(containsString("type=\"range\"")))
-				.andExpect(content().string(containsString("min=\"1\" max=\"10\" step=\"1\"")))
+				.andExpect(content().string(containsString("type=\"radio\"")))
+				.andExpect(result -> assertEquals(10L, java.util.regex.Pattern.compile("name=\"score\"")
+                        .matcher(result.getResponse().getContentAsString()).results().count()))
 				.andExpect(content().string(containsString("Удалить оценку")));
 		mvc.perform(get("/catalog?q=" + prefix + "A"))
 				.andExpect(status().isOk())

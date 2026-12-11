@@ -7,45 +7,44 @@
     <th:block th:replace="~{fragments/header :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
-<body>
+<body class="admin-page admin-catalog-page">
     <th:block th:replace="~{fragments/header :: header('admin')}"></th:block>
     <main>
-        <h1>Управление каталогом</h1>
         <nav class="admin-nav" aria-label="Разделы управления">
             <a th:href="@{/admin/manga}" aria-current="page">Манга</a>
-            <a th:href="@{/admin/genres}">Жанры</a>
             <a th:href="@{/admin/authors}">Авторы</a>
+            <a th:href="@{/admin/genres}">Жанры</a>
         </nav>
         <p class="message" th:if="${adminMessage != null}" th:text="${adminMessage}"></p>
         <p class="message error" th:if="${adminError != null}" th:text="${adminError}"></p>
-        <p><a class="button-link" th:href="@{/admin/manga/new}">Добавить мангу</a></p>
+        <p class="add-manga-action"><a class="button-link" th:href="@{/admin/manga/new}">Добавить мангу</a></p>
         <form class="admin-filters" th:action="@{/admin/manga}" method="get">
-            <label>Название <input name="q" type="search" th:value="${q}"></label>
-            <label>Автор
+            <label>Поиск по названию: <input name="q" type="search" th:value="${q}"></label>
+            <label>Автор:
                 <select name="authorId">
                     <option value="">Все авторы</option>
                     <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"
                             th:selected="${authorId == author.id}"></option>
                 </select>
             </label>
-            <label>Жанр
+            <label>Жанры:
                 <select name="genreId">
                     <option value="">Все жанры</option>
                     <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"
                             th:selected="${genreId == genre.id}"></option>
                 </select>
             </label>
-            <label>Год релиза
-                <input name="year" type="number" min="1" placeholder="Введите год" th:value="${year}">
-            </label>
-            <label>Статус
+            <label>Статус выхода:
                 <select name="status">
                     <option value="">Все статусы</option>
                     <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
                             th:selected="${status == option}"></option>
                 </select>
             </label>
-            <label>Сортировка
+            <label>Год выпуска:
+                <input name="year" type="number" min="1" placeholder="Введите год" th:value="${year}">
+            </label>
+            <label>Сортировка:
                 <select name="sort">
                     <option value="added_desc" th:selected="${sort == 'added_desc'}">Сначала добавленные позже</option>
                     <option value="added" th:selected="${sort == 'added'}">Сначала добавленные раньше</option>
@@ -55,15 +54,16 @@
                     <option value="year_desc" th:selected="${sort == 'year_desc'}">Сначала новые релизы</option>
                 </select>
             </label>
-            <button type="submit">Применить</button>
+            <button type="submit" class="button-primary">Применить</button>
             <a class="button-link" th:href="@{/admin/manga}">Сбросить</a>
         </form>
-        <p th:if="${catalogEmpty}">В каталоге пока нет манги</p>
-        <p th:if="${!catalogEmpty and #lists.isEmpty(mangaList)}">Манга по вашему запросу не найдена</p>
+        <p class="empty-message" th:if="${catalogEmpty}">В каталоге пока нет манги</p>
+        <p class="empty-message" th:if="${!catalogEmpty and #lists.isEmpty(mangaList)}">Манга по вашему запросу не найдена</p>
         <div class="results" th:unless="${#lists.isEmpty(mangaList)}">
             <table aria-label="Манга в каталоге">
+                <colgroup><col class="admin-title-column"><col class="admin-authors-column"><col class="admin-genres-column"><col class="admin-year-column"><col class="admin-status-column"><col class="admin-actions-column"></colgroup>
                 <thead><tr><th scope="col">Название</th><th scope="col">Авторы</th>
-                    <th scope="col">Жанры</th><th scope="col">Год релиза</th>
+                    <th scope="col">Жанры</th><th scope="col">Год выпуска</th>
                     <th scope="col">Статус</th><th scope="col">Действия</th></tr></thead>
                 <tbody>
                     <tr th:each="item : ${mangaList}">
