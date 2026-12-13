@@ -12,7 +12,8 @@
     <main>
         <h1 th:text="${mangaId == null ? 'Добавить мангу' : 'Изменить мангу'}"></h1>
         <p class="error" th:if="${fieldErrors != null and fieldErrors['form'] != null}" th:text="${fieldErrors['form']}"></p>
-        <form class="manga-editor" th:action="${mangaId == null ? '/admin/manga' : '/admin/manga/' + mangaId}" method="post">
+        <!-- Ошибки выводим под полями после серверной проверки, без всплывающих подсказок браузера -->
+        <form class="manga-editor" novalidate th:action="${mangaId == null ? '/admin/manga' : '/admin/manga/' + mangaId}" method="post">
             <input type="hidden" name="mangaId" th:value="${mangaId}">
             <div class="manga-form-left">
             <div class="form-row">
@@ -26,7 +27,7 @@
             </div>
             <div class="form-row">
                 <label for="releaseYear">Год выпуска</label>
-                <input id="releaseYear" name="releaseYear" type="number" th:value="${form.releaseYear}">
+                <input id="releaseYear" name="releaseYear" type="number" th:type="${yearInvalid == true ? 'text' : 'number'}" min="1900" th:max="${currentYear}" th:value="${releaseYearInput != null ? releaseYearInput : form.releaseYear}">
                 <p class="error" th:if="${fieldErrors != null and fieldErrors['releaseYear'] != null}" th:text="${fieldErrors['releaseYear']}"></p>
             </div>
             <div class="form-actions">
@@ -56,7 +57,7 @@
                         <label for="author-query">Поиск автора</label>
                         <div class="picker-search-row">
                             <input id="author-query" type="search" name="authorQuery" th:value="${authorQuery}">
-                            <button type="submit" th:formaction="@{/admin/manga/preview}">Найти</button>
+                            <button type="submit" formnovalidate th:formaction="@{/admin/manga/preview}">Найти</button>
                         </div>
                         <p th:if="${#lists.isEmpty(authors)}">Авторы не найдены</p>
                         <div class="picker-options">
@@ -68,9 +69,9 @@
                         </div>
                         <div class="picker-actions">
                             <button type="submit" name="confirmSelection" value="1"
-                                    th:formaction="@{/admin/manga/preview}">Подтвердить</button>
+                                    formnovalidate th:formaction="@{/admin/manga/preview}">Подтвердить</button>
                             <button type="submit" name="clearSelection" value="authors"
-                                    th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
+                                    formnovalidate th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
                         </div>
                     </div>
                 </details>
@@ -89,7 +90,7 @@
                         <label for="genre-query">Поиск жанра</label>
                         <div class="picker-search-row">
                             <input id="genre-query" type="search" name="genreQuery" th:value="${genreQuery}">
-                            <button type="submit" th:formaction="@{/admin/manga/preview}">Найти</button>
+                            <button type="submit" formnovalidate th:formaction="@{/admin/manga/preview}">Найти</button>
                         </div>
                         <p th:if="${#lists.isEmpty(genres)}">Жанры не найдены</p>
                         <div class="picker-options">
@@ -101,9 +102,9 @@
                         </div>
                         <div class="picker-actions">
                             <button type="submit" name="confirmSelection" value="1"
-                                    th:formaction="@{/admin/manga/preview}">Подтвердить</button>
+                                    formnovalidate th:formaction="@{/admin/manga/preview}">Подтвердить</button>
                             <button type="submit" name="clearSelection" value="genres"
-                                    th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
+                                    formnovalidate th:formaction="@{/admin/manga/preview}">Очистить выбор</button>
                         </div>
                     </div>
                 </details>

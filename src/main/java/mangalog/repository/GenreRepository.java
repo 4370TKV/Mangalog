@@ -23,11 +23,11 @@ public class GenreRepository {
 	}
 	// Уникальность имени и запрет удаления используемой записи проверяет PostgreSQL
 	public long add(String name) {
-		return jdbc.queryForObject("INSERT INTO genres(name) VALUES (?) RETURNING id", Long.class, name);
+		return jdbc.queryForObject("INSERT INTO genres(name) VALUES (?) RETURNING id", Long.class, name.strip());
 	}
 
 	public boolean rename(long id, String name) {
-		return jdbc.update("UPDATE genres SET name = ? WHERE id = ?", name, id) == 1;
+		return jdbc.update("UPDATE genres SET name = ? WHERE id = ?", name.strip(), id) == 1;
 	}
 
 	public boolean remove(long id) {

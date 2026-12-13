@@ -44,18 +44,31 @@ public class AdminController {
 
 	@GetMapping("/manga")
 	public String catalog(@RequestParam(defaultValue = "") String q, @RequestParam(required = false) Long authorId,
-			@RequestParam(required = false) Long genreId, @RequestParam(required = false) Integer year,
+			@RequestParam(required = false) Long genreId, @RequestParam(defaultValue = "") String year,
 			@RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "added_desc") String sort,
 			Model model) {
+		Integer selectedYear = null;
+		String yearError = null;
+		if (!year.isBlank()) {
+			try {
+				selectedYear = Integer.valueOf(year);
+				if (!catalog.validYear(selectedYear)) yearError = catalog.yearMessage();
+			} catch (NumberFormatException exception) {
+				yearError = "Введите корректное значение";
+			}
+		}
+		final Integer filterYear = selectedYear;
 		List<Manga> all = manga.find("", null, null, "title");
 		List<Manga> filtered = all.stream()
 				.filter(item -> normalized(item.title()).contains(normalized(q)))
 				.filter(item -> authorId == null || item.authors().stream().anyMatch(a -> a.id() == authorId))
 				.filter(item -> genreId == null || item.genres().stream().anyMatch(g -> g.id() == genreId))
-				.filter(item -> year == null || item.releaseYear() == year)
+				.filter(item -> filterYear == null || item.releaseYear() == filterYear)
 				.filter(item -> status.isBlank() || item.status().equals(status))
 				.sorted(mangaOrder(sort)).toList();
-		model.addAttribute("mangaList", filtered);
+		model.addAttribute("mangaList", yearError == null ? filtered : List.of());
+		model.addAttribute("yearError", yearError);
+		model.addAttribute("currentYear", catalog.currentYear());
 		model.addAttribute("catalogEmpty", all.isEmpty());
 		model.addAttribute("authors", manga.authors());
 		model.addAttribute("genres", manga.genres());
@@ -112,16 +125,22 @@ public class AdminController {
 	@PostMapping("/manga/preview")
 	public String previewManga(@RequestParam(required = false) Long mangaId,
 			@ModelAttribute("form") AdminMangaForm form,
+			BindingResult binding,
 			@RequestParam(defaultValue = "") String authorQuery,
 			@RequestParam(defaultValue = "") String genreQuery,
 			@RequestParam(required = false) String confirmSelection,
 			@RequestParam(required = false) String clearSelection, Model model) {
+		// При выборе авторов и жанров сохраняем даже ошибочный ввод года без проверки
+		if (binding.hasFieldErrors("releaseYear")) {
+			model.addAttribute("releaseYearInput", binding.getFieldValue("releaseYear"));
+			model.addAttribute("yearInvalid", true);
+		}
 		if ("authors".equals(clearSelection) || "genres".equals(clearSelection)) {
 			form = new AdminMangaForm(form.title(), form.description(), form.releaseYear(), form.status(),
 					"authors".equals(clearSelection) ? List.of() : form.authorIds(),
 					"genres".equals(clearSelection) ? List.of() : form.genreIds());
-			model.addAttribute("form", form);
 		}
+		model.addAttribute("form", form);
 		boolean closePicker = confirmSelection != null || clearSelection != null;
 		model.addAttribute("authorQuery", closePicker ? "" : authorQuery);
 		model.addAttribute("genreQuery", closePicker ? "" : genreQuery);
@@ -135,6 +154,10 @@ public class AdminController {
 		Map<String, String> errors = new LinkedHashMap<>(catalog.validate(form));
 		// Например, текст вместо года не должен доходить до SQL или терять введённые данные
 		for (var error : binding.getFieldErrors()) errors.put(error.getField(), "Введите корректное значение");
+		if (binding.hasFieldErrors("releaseYear")) {
+			model.addAttribute("releaseYearInput", binding.getFieldValue("releaseYear"));
+			model.addAttribute("yearInvalid", true);
+		}
 		if (errors.isEmpty()) {
 			try {
 				catalog.save(id, form);
@@ -146,6 +169,7 @@ public class AdminController {
 				errors.put("form", "Справочники изменились, проверьте выбранных авторов и жанры");
 			}
 		}
+		model.addAttribute("form", form);
 		model.addAttribute("fieldErrors", errors);
 		return mangaForm(id, model);
 	}
@@ -170,6 +194,7 @@ public class AdminController {
 
 	private String mangaForm(Long id, Model model) {
 		model.addAttribute("mangaId", id);
+		model.addAttribute("currentYear", catalog.currentYear());
 		AdminMangaForm form = (AdminMangaForm) model.getAttribute("form");
 		List<Long> selectedAuthors = form.authorIds() == null ? List.of() : form.authorIds();
 		List<Long> selectedGenres = form.genreIds() == null ? List.of() : form.genreIds();

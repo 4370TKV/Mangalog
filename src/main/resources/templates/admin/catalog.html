@@ -27,7 +27,7 @@
                             th:selected="${authorId == author.id}"></option>
                 </select>
             </label>
-            <label>Жанры:
+            <label>Жанр:
                 <select name="genreId">
                     <option value="">Все жанры</option>
                     <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"
@@ -42,7 +42,8 @@
                 </select>
             </label>
             <label>Год выпуска:
-                <input name="year" type="number" min="1" placeholder="Введите год" th:value="${year}">
+                <input name="year" type="number" min="1900" th:max="${currentYear}" placeholder="Введите год" th:value="${year}">
+                <span class="error" th:if="${yearError != null}" th:text="${yearError}"></span>
             </label>
             <label>Сортировка:
                 <select name="sort">

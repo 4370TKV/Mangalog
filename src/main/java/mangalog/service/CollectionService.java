@@ -14,9 +14,11 @@ import java.util.Map;
 public class CollectionService {
 	private final CollectionRepository repository;
 	private final MangaService mangaService;
+	private final mangalog.repository.RatingRepository ratings;
 
-	public CollectionService(CollectionRepository repository, MangaService mangaService) {
+	public CollectionService(CollectionRepository repository, MangaService mangaService, mangalog.repository.RatingRepository ratings) {
 		this.repository = repository;
+		this.ratings = ratings;
 		this.mangaService = mangaService;
 	}
 
@@ -76,8 +78,11 @@ public class CollectionService {
 	}
 
 	// Повторное удаление безопасно, если личная запись уже отсутствует
+	@org.springframework.transaction.annotation.Transactional
 	public void remove(String username, long mangaId) {
 		checkId(mangaId);
+		// Оба удаления либо сохраняются вместе, либо откатываются целиком
+		ratings.remove(username, mangaId);
 		repository.remove(username, mangaId);
 	}
 

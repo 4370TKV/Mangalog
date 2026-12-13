@@ -110,10 +110,10 @@ class UserServiceTest {
 		verifyNoInteractions(repository, encoder);
 	}
 
-	// Тридцать шесть букв «я» занимают ровно 72 байта и проходят проверку длины
+	// Восемнадцать букв «я» проходят верхнюю границу длины
 	@Test
-	void bcryptAcceptsExactly72Bytes() {
-		String password = "я".repeat(36);
+	void acceptsEighteenUnicodeCharacters() {
+		String password = "я".repeat(18);
 		when(encoder.encode(password)).thenReturn("test-hash");
 		when(repository.save("reader", "test-hash")).thenReturn(true);
 
@@ -122,10 +122,10 @@ class UserServiceTest {
 		assertEquals(RegistrationResult.OK, result);
 	}
 
-	// Сервис отклоняет пароль длиннее 72 байт до вызова BCrypt
+	// Девятнадцать символов отклоняем до хеширования
 	@Test
-	void rejectsPasswordOver72Bytes() {
-		RegistrationResult result = service.register("reader", "я".repeat(37));
+	void rejectsNineteenUnicodeCharacters() {
+		RegistrationResult result = service.register("reader", "я".repeat(19));
 
 		assertEquals(RegistrationResult.PASSWORD_TOO_LONG, result);
 		verifyNoInteractions(repository, encoder);

@@ -28,7 +28,7 @@
             </div>
 
             <div class="field">
-                <label for="genreId">Жанры:</label>
+                <label for="genreId">Жанр:</label>
                 <select id="genreId" name="genreId">
                     <option value="">Не выбран</option>
                     <option th:each="genre : ${genres}"
@@ -50,8 +50,8 @@
             <div class="field">
                 <label for="sort">Сортировка:</label>
                 <select id="sort" name="sort">
-                    <option value="title" th:selected="${sort == 'title'}">По названию: от А до Я</option>
-                    <option value="title_desc" th:selected="${sort == 'title_desc'}">По названию: от Я до А</option>
+                    <option value="title" th:selected="${sort == 'title'}">Название: А–Я</option>
+                    <option value="title_desc" th:selected="${sort == 'title_desc'}">Название: Я–А</option>
                     <option value="year" th:selected="${sort == 'year'}">Сначала новые релизы</option>
                     <option value="year_asc" th:selected="${sort == 'year_asc'}">Сначала старые релизы</option>
                     <option value="rating" th:selected="${sort == 'rating'}">Рейтинг по убыванию</option>

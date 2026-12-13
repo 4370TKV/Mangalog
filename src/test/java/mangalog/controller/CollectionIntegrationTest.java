@@ -159,6 +159,19 @@ class CollectionIntegrationTest {
 				.andExpect(status().is3xxRedirection());
 	}
 
+	// Пустой раздел и поиск без совпадений используют одно сообщение
+	@Test
+	void emptySectionAndSearchHaveSameMessage() throws Exception {
+		service.setStatus(reader, first, ReadingStatus.READING);
+		mvc.perform(get("/collection").with(user(reader)).param("section", "PLANNED"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Манга в данном разделе не найдена")))
+				.andExpect(content().string(not(containsString("У вас пока нет манги в данном разделе"))));
+		mvc.perform(get("/collection").with(user(reader)).param("section", "READING").param("q", "no_match"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Манга в данном разделе не найдена")));
+	}
+
 	// POST требует вход и CSRF, а владелец определяется авторизацией даже при лишнем поле user
 	@Test
 	void formsChangeOnlyAuthenticatedUsersData() throws Exception {

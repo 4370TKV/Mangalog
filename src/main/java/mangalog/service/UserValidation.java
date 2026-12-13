@@ -1,6 +1,6 @@
 package mangalog.service;
 
-import java.nio.charset.StandardCharsets;
+
 
 // Общие правила регистрации и изменения учётных данных
 public class UserValidation {
@@ -14,8 +14,8 @@ public class UserValidation {
 		return password == null || password.codePointCount(0, password.length()) < 8;
 	}
 
-	// Ограничение BCrypt проверяем до хеширования
+	// Верхнюю границу тоже считаем по кодовым точкам Unicode
 	public static boolean passwordTooLong(String password) {
-		return password != null && password.getBytes(StandardCharsets.UTF_8).length > 72;
+		return password != null && password.codePointCount(0, password.length()) > 18;
 	}
 }
