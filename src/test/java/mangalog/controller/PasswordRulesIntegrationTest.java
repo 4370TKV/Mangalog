@@ -67,6 +67,8 @@ class PasswordRulesIntegrationTest {
 					init.run(null);
 					assertEquals("ADMIN",userRepository.findByUsername(adminName).getRole());
 					assertTrue(encoder.matches(password,userRepository.findByUsername(adminName).getPasswordHash()));
+					// Следующий вариант тоже проверяет создание первого администратора
+					jdbc.update("DELETE FROM users WHERE username=?",adminName);
 				} else assertThrows(IllegalStateException.class,()->init.run(null));
 			}
 		}

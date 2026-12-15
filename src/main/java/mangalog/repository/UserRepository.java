@@ -76,6 +76,12 @@ public class UserRepository {
 				username, newHash, id, oldHash) == 1;
 	}
 
+	// Проверяем наличие любого администратора, независимо от его логина
+	public boolean existsAdmin() {
+		String sql = "SELECT EXISTS (SELECT 1 FROM users WHERE role = 'ADMIN')";
+		return jdbcTemplate.queryForObject(sql, Boolean.class);
+	}
+
 	// Роль администратора задаётся только при развёртывании, обычная регистрация её не принимает
 	public boolean createAdmin(String username, String hash) {
 		return jdbcTemplate.update("INSERT INTO users(username,password_hash,role) VALUES (?,?,'ADMIN') ON CONFLICT(username) DO NOTHING",

@@ -27,6 +27,10 @@ public class AdminInitializer implements ApplicationRunner {
 	// Повторный запуск не меняет пароль администратора и не повышает роль существующего читателя
 	@Override
 	public void run(ApplicationArguments arguments) {
+		// Если администратор уже есть, новые данные из настроек не используем
+		if (users.existsAdmin()) {
+			return;
+		}
 		if (username.isEmpty() && password.isEmpty()) {
 			return;
 		}

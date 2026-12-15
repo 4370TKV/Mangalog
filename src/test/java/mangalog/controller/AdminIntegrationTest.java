@@ -201,6 +201,28 @@ class AdminIntegrationTest {
 		mvc.perform(get("/collection").session(session)).andExpect(status().isOk());
 	}
 
+	// Наличие администратора останавливает создание даже с другим логином в настройках
+	@Test
+	void existingAdminPreventsNewBootstrapAccount() {
+		String adminName = prefix + "root";
+		String anotherName = prefix + "another";
+		String hash = encoder.encode(password);
+		users.createAdmin(adminName, hash);
+		assertTrue(users.existsAdmin());
+		long count = users.count();
+
+		new mangalog.config.AdminInitializer(users, encoder, anotherName, password).run(null);
+		// При готовом администраторе настройки создания больше не обязательны
+		new mangalog.config.AdminInitializer(users, encoder, "!", "bad").run(null);
+		new mangalog.config.AdminInitializer(users, encoder, reader, password).run(null);
+
+		assertNull(users.findByUsername(anotherName));
+		assertEquals(count, users.count());
+		assertEquals(hash, users.findByUsername(adminName).getPasswordHash());
+		assertEquals("ADMIN", users.findByUsername(adminName).getRole());
+		assertEquals("READER", users.findByUsername(reader).getRole());
+	}
+
 	// Регистрация не принимает административную роль, существующего читателя нельзя повысить настройкой
 	@Test
 	void registrationRemainsReaderAndBootstrapCannotPromote() throws Exception {
