@@ -26,13 +26,12 @@ public class UserService {
 			return RegistrationResult.INVALID_USERNAME;
 		}
 
-		// Проверяем минимум 8 кодовых точек Unicode, учитывая обычный эмодзи как одну кодовую точку
+		// Проверяем минимальную длину пароля в символах Unicode
 		if (UserValidation.passwordTooShort(password)) {
 			return RegistrationResult.PASSWORD_TOO_SHORT;
 		}
 
-		// Проверяем предел BCrypt в 72 байта до вызова хеширования
-		// Считаем байты UTF-8, где латинская буква из ASCII занимает 1 байт, русская буква занимает 2
+		// Проверяем максимум 18 символов до хеширования
 		if (UserValidation.passwordTooLong(password)) {
 			return RegistrationResult.PASSWORD_TOO_LONG;
 		}

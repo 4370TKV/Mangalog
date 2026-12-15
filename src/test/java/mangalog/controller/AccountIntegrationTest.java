@@ -96,13 +96,13 @@ class AccountIntegrationTest {
 		assertEquals(hash, users.findByUsername(reader).getPasswordHash());
 	}
 
-	// Минимум считаем в символах, максимум в байтах UTF-8 по ограничению BCrypt
+	// Обе границы считаем в кодовых точках Unicode
 	@Test
 	void validatesNewPassword() {
-		for (String shortPassword : new String[]{"", "1234567", "😀".repeat(7)}) {
+		for (String shortPassword : new String[]{"", "1234567", "я".repeat(7)}) {
 			assertEquals(mangalog.service.AccountResult.PASSWORD_TOO_SHORT, accounts.changePassword(reader, password, shortPassword));
 		}
-		assertEquals(mangalog.service.AccountResult.PASSWORD_TOO_LONG, accounts.changePassword(reader, password, "я".repeat(37)));
+		assertEquals(mangalog.service.AccountResult.PASSWORD_TOO_LONG, accounts.changePassword(reader, password, "я".repeat(19)));
 		assertEquals(mangalog.service.AccountResult.OK, accounts.changePassword(reader, password, "12345678"));
 	}
 

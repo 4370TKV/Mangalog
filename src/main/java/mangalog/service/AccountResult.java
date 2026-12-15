@@ -6,8 +6,8 @@ public enum AccountResult {
 	TAKEN("Такой логин уже занят"),
 	INVALID_USERNAME("Логин должен содержать от 3 до 32 латинских букв, цифр или символов _"),
 	WRONG_PASSWORD("Неверный текущий пароль"),
-	PASSWORD_TOO_SHORT("Новый пароль должен содержать не менее 8 символов"),
-	PASSWORD_TOO_LONG("Новый пароль должен занимать не более 72 байт UTF-8");
+	PASSWORD_TOO_SHORT("Пароль должен содержать от 8 до 18 символов"),
+	PASSWORD_TOO_LONG("Пароль должен содержать от 8 до 18 символов");
 
 	private final String message;
 

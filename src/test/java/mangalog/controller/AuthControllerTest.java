@@ -69,13 +69,13 @@ class AuthControllerTest {
 	@Test
 	void showsShortPasswordError() throws Exception {
 		checkRegistrationError("reader", "1234567", RegistrationResult.PASSWORD_TOO_SHORT,
-				"Пароль: не короче 8 символов");
+				"Пароль должен содержать от 8 до 18 символов");
 	}
 
 	@Test
 	void showsLongPasswordError() throws Exception {
-		checkRegistrationError("reader", "я".repeat(37), RegistrationResult.PASSWORD_TOO_LONG,
-				"Пароль: не больше 72 байт в UTF-8");
+		checkRegistrationError("reader", "я".repeat(19), RegistrationResult.PASSWORD_TOO_LONG,
+				"Пароль должен содержать от 8 до 18 символов");
 	}
 
 	// После ошибки браузер снова открывает /login

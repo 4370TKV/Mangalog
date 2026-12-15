@@ -38,7 +38,7 @@ public class RecommendationRepository {
 		return candidates(username, "", null, null, "weight");
 	}
 
-	// Применяем поиск и фильтры до ограничения десятью результатами
+	// Сначала выбираем десятку по соответствию, затем меняем только порядок её вывода
 	public Map<Long, Long> candidates(String username, String q, Long genreId, Long authorId, String sort) {
 		return candidates(username, q, genreId, authorId, "", sort);
 	}
@@ -54,10 +54,10 @@ public class RecommendationRepository {
 			    )
 			    GROUP BY mg.manga_id
 			)
-			SELECT m.id, c.weight FROM candidates c JOIN manga m ON m.id = c.manga_id
+			SELECT m.id, c.weight, average_rating, title, release_year FROM candidates c JOIN manga m ON m.id = c.manga_id
 			""" + MangaRepository.RATING_JOIN + """
 			WHERE strpos(
-			    translate(lower(m.title), 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'),
+			    translate(lower(title), 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'),
 			    translate(lower(?), 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя')
 			) > 0
 			""";
@@ -77,17 +77,20 @@ public class RecommendationRepository {
 			sql += " AND m.status = ?";
 			parameters.add(status);
 		}
+		sql += " ORDER BY c.weight DESC, r.average_rating DESC NULLS LAST, m.id LIMIT 10";
+		// Внешняя сортировка не может заменить произведения внутри выбранной десятки
+		sql = "SELECT id, weight FROM (" + sql + ") selected";
 		sql += switch (sort) {
-			case "weight" -> " ORDER BY c.weight DESC, r.average_rating DESC NULLS LAST, m.id";
-			case "title" -> " ORDER BY m.title, m.id";
-			case "title_desc" -> " ORDER BY m.title DESC, m.id";
-			case "year" -> " ORDER BY m.release_year DESC, m.title, m.id";
-			case "year_asc" -> " ORDER BY m.release_year ASC, m.title, m.id";
-			case "rating" -> " ORDER BY r.average_rating DESC NULLS LAST, c.weight DESC, m.id";
-			case "rating_asc" -> " ORDER BY r.average_rating ASC NULLS LAST, c.weight DESC, m.id";
+			case "weight" -> " ORDER BY weight DESC, average_rating DESC NULLS LAST, id";
+			case "title" -> " ORDER BY title, id";
+			case "title_desc" -> " ORDER BY title DESC, id";
+			case "year" -> " ORDER BY release_year DESC, title, id";
+			case "year_asc" -> " ORDER BY release_year ASC, title, id";
+			case "rating" -> " ORDER BY average_rating DESC NULLS LAST, weight DESC, id";
+			case "rating_asc" -> " ORDER BY average_rating ASC NULLS LAST, weight DESC, id";
 			default -> throw new IllegalArgumentException("Неизвестная сортировка");
 		};
-		sql += " LIMIT 10";
+
 		return jdbc.query(sql, rows -> {
 			Map<Long, Long> result = new LinkedHashMap<>();
 			while (rows.next()) {

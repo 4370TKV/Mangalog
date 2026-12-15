@@ -161,12 +161,12 @@ public class MangaRepository {
 	// Все записи и связи вызываем из одной транзакции сервиса
 	public long add(String title, String description, int year, String status) {
 		return jdbc.queryForObject("INSERT INTO manga(title,description,release_year,status) VALUES (?,?,?,?) RETURNING id",
-				Long.class, title, description, year, status);
+				Long.class, title.strip(), description, year, status);
 	}
 
 	public boolean update(long id, String title, String description, int year, String status) {
 		return jdbc.update("UPDATE manga SET title=?, description=?, release_year=?, status=? WHERE id=?",
-				title, description, year, status, id) == 1;
+				title.strip(), description, year, status, id) == 1;
 	}
 
 	// После проверки формы заменяем связи целиком, не создавая повторяющихся пар

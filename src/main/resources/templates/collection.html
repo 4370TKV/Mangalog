@@ -33,7 +33,7 @@
                     <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"
                             th:selected="${author.id == authorId}"></option>
                 </select></div>
-            <div class="field"><label for="genreId">Жанры:</label>
+            <div class="field"><label for="genreId">Жанр:</label>
                 <select id="genreId" name="genreId"><option value="">Не выбран</option>
                     <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"
                             th:selected="${genre.id == genreId}"></option>
@@ -56,10 +56,7 @@
                 <a class="reset-button" th:href="@{/collection(section=${section})}">Сбросить фильтры</a></div>
         </form>
         <p class="empty empty-message" th:if="${collectionEmpty}">В коллекции пока нет манги</p>
-        <div th:if="${!collectionEmpty and #lists.isEmpty(mangaList)}" class="empty empty-message">
-            <p th:if="${sectionCounts[section] == 0}">У вас пока нет манги в данном разделе</p>
-            <p th:unless="${sectionCounts[section] == 0}">Манга в данном разделе не найдена</p>
-        </div>
+        <p th:if="${!collectionEmpty and #lists.isEmpty(mangaList)}" class="empty empty-message">Манга в данном разделе не найдена</p>
         <div class="results" th:if="${!#lists.isEmpty(mangaList)}">
             <table aria-label="Манга в моей коллекции">
                 <colgroup>

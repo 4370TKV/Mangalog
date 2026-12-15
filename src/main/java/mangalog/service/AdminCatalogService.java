@@ -19,11 +19,25 @@ public class AdminCatalogService {
 	private final MangaRepository manga;
 	private final AuthorRepository authors;
 	private final GenreRepository genres;
+	private final java.time.Clock clock;
 
-	public AdminCatalogService(MangaRepository manga, AuthorRepository authors, GenreRepository genres) {
+	public AdminCatalogService(MangaRepository manga, AuthorRepository authors, GenreRepository genres, java.time.Clock clock) {
 		this.manga = manga;
 		this.authors = authors;
 		this.genres = genres;
+		this.clock = clock;
+	}
+
+	public int currentYear() {
+		return java.time.Year.now(clock).getValue();
+	}
+
+	public boolean validYear(int year) {
+		return year >= 1900 && year <= currentYear();
+	}
+
+	public String yearMessage() {
+		return "Укажите год выпуска от 1900 до " + currentYear();
 	}
 
 	// Возвращаем ошибки по именам полей, чтобы интерфейс показал их возле нужного ввода
@@ -31,6 +45,7 @@ public class AdminCatalogService {
 		Map<String, String> errors = new LinkedHashMap<>();
 		if (form.title() == null || form.title().isBlank()) errors.put("title", "Заполните поле “Название”");
 		if (form.releaseYear() == null) errors.put("releaseYear", "Заполните поле “Год выпуска”");
+		else if (!validYear(form.releaseYear())) errors.put("releaseYear", yearMessage());
 		if (form.status() == null || form.status().isBlank()) {
 			errors.put("status", "Заполните поле “Статус выхода”");
 		} else if (!List.of("Выходит", "Завершена", "Приостановлена").contains(form.status())) {

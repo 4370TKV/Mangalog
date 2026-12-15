@@ -86,8 +86,8 @@ public class AuthController {
 		String message = switch (result) {
 			case TAKEN -> "Логин уже занят";
 			case INVALID_USERNAME -> "Логин: 3–32 символа, латинские буквы, цифры и «_»";
-			case PASSWORD_TOO_SHORT -> "Пароль: не короче 8 символов";
-			case PASSWORD_TOO_LONG -> "Пароль: не больше 72 байт в UTF-8";
+			case PASSWORD_TOO_SHORT -> "Пароль должен содержать от 8 до 18 символов";
+			case PASSWORD_TOO_LONG -> "Пароль должен содержать от 8 до 18 символов";
 			case OK -> throw new IllegalStateException("Успешная регистрация не требует сообщения об ошибке");
 		};
 
