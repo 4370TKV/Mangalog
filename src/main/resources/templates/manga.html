@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${manga.title + ' — Мангалог'}">Манга — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+</head>
+<body class="manga-page" th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
+    <th:block th:replace="~{fragments/header :: header(null)}"></th:block>
+
+    <main>
+        <div class="manga-info">
+        <h1 th:text="${manga.title}"></h1>
+
+        <dl class="details">
+            <dt>Автор:</dt>
+            <dd>
+                <ul class="authors">
+                    <li th:each="author : ${manga.authors}" th:text="${author.name}"></li>
+                </ul>
+            </dd>
+
+            <dt>Жанры:</dt>
+            <dd>
+                <span th:each="genre, loop : ${manga.genres}"><span
+                        th:text="${genre.name}"></span><span th:unless="${loop.last}">, </span></span>
+            </dd>
+
+            <dt>Год выпуска:</dt>
+            <dd th:text="${manga.releaseYear}"></dd>
+
+            <dt>Статус:</dt>
+            <dd th:text="${manga.status}"></dd>
+
+            <dt>Рейтинг:</dt>
+            <dd th:with="hasRating=${manga.ratingCount > 0 and manga.averageRating != null}">
+                <span th:if="${hasRating}">
+                    <span th:text="${#strings.replace(#numbers.formatDecimal(manga.averageRating, 1, 1), '.', ',')}"></span>
+                    / <span th:text="${manga.ratingCount}"></span> чел.
+                </span>
+                <span th:unless="${hasRating}">Нет оценок</span>
+            </dd>
+        </dl>
+
+        <section class="description" th:if="${!#strings.isEmpty(#strings.trim(manga.description))}">
+            <h2>Описание</h2>
+            <p th:text="${manga.description}"></p>
+        </section>
+        </div>
+        <div class="manga-personal" th:if="${currentUser != null}">
+        <section class="collection-controls" th:if="${currentUser != null}">
+            <h2>Моя коллекция</h2>
+            <form th:action="@{/collection/{id}/status(id=${manga.id})}" method="post">
+                <label for="readingStatus">Статус чтения:</label>
+                <select id="readingStatus" name="status" required>
+                    <option th:each="status : ${readingStatuses}" th:value="${status.name()}"
+                            th:text="${status.label}"
+                            th:selected="${collectionEntry != null ? collectionEntry.status == status : status.name() == 'PLANNED'}"></option>
+                </select>
+                <button type="submit" th:text="${collectionEntry == null ? 'Добавить в коллекцию' : 'Сохранить статус'}"></button>
+            </form>
+            <p th:if="${collectionEntry == null}" th:text="${collectionMessage}"></p>
+            <form th:if="${collectionEntry != null}" th:action="@{/collection/{id}/favorite(id=${manga.id})}" method="post">
+                <input type="hidden" name="favorite" th:value="${!collectionEntry.favorite}">
+                <button type="submit" th:text="${collectionEntry.favorite ? 'Убрать из любимого' : 'Добавить в любимое'}"></button>
+            </form>
+            <form th:if="${collectionEntry != null}" th:action="@{/collection/{id}/remove(id=${manga.id})}" method="post">
+                <button type="submit">Удалить из коллекции</button>
+            </form>
+        </section>
+        <section class="rating-controls" th:if="${currentUser != null}">
+            <h2>Моя оценка</h2>
+            <p th:if="${collectionEntry == null}">Для оценки манги добавьте её в коллекцию.</p>
+            <th:block th:if="${collectionEntry != null}">
+                <p th:if="${userRating != null}">Ваша оценка: <span th:text="${userRating.score}"></span> из 10</p>
+                <form id="rating-form" th:action="@{/ratings/{mangaId}(mangaId=${manga.id})}" method="post">
+                    <fieldset class="score-options">
+                        <legend>Оценка:</legend>
+                        <label th:each="value : ${#numbers.sequence(1, 10)}">
+                            <input name="score" type="radio" th:value="${value}" required
+                                   th:checked="${value == (userRating != null ? userRating.score : 5)}">
+                            <span th:text="${value}"></span>
+                        </label>
+                    </fieldset>
+
+                </form>
+                <div class="rating-actions">
+                <form th:if="${userRating != null}" th:action="@{/ratings/{mangaId}/remove(mangaId=${manga.id})}" method="post">
+                    <button class="button-light" type="submit">Удалить оценку</button>
+                </form>
+                <button class="button-primary" type="submit" form="rating-form" th:text="${userRating == null ? 'Сохранить оценку' : 'Изменить оценку'}"></button>
+                </div>
+            </th:block>
+        </section>
+        </div>
+    </main>
+</body>
+</html>

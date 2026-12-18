@@ -1,0 +1,40 @@
+/* Сведения о манге слева, личная коллекция и оценка справа */
+.manga-page main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.manga-page main:not(:has(.manga-personal)) { grid-template-columns: minmax(0, 760px); }
+.manga-info { min-width: 0; max-width: 700px; font-size: 18px; }
+.manga-info h1 { margin-bottom: 20px; }
+.details { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px 20px; margin: 0; }
+dt { font-weight: 600; color: var(--ink); }
+dd { margin: 0; }
+.authors { list-style: none; padding: 0; margin: 0; }
+.authors li + li { margin-top: 10px; }
+.description { margin-top: 30px; }
+.description h2 { margin-bottom: 10px; }
+.description p { white-space: pre-wrap; line-height: 1.6; margin-bottom: 0; font-size: 20px; }
+.manga-personal { display: flex; flex-direction: column; gap: 15px; min-width: 0; width: min(100%, 600px); margin-inline: auto; font-size: 18px; }
+.collection-controls, .rating-controls { padding: 10px 0; }
+.manga-personal h2 { margin-bottom: 15px; }
+.manga-personal p { margin: 10px 0; }
+.collection-controls form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.collection-controls form:not(:first-of-type) { display: inline-flex; margin-right: 10px; }
+.collection-controls select { width: auto; min-width: 150px; flex: 1; }
+.rating-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.rating-actions form { margin: 0; }
+.rating-actions button { padding: 10px; white-space: nowrap; }
+.score-options { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; border: 0; padding: 0; margin: 15px 0 0; min-width: 0; }
+.score-options legend { margin-bottom: 10px; }
+.score-options label { position: relative; cursor: pointer; }
+.score-options input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; }
+.score-options span { display: grid; place-items: center; min-height: 40px; border: 1px solid #a9bfdc; border-radius: var(--radius); background: white; }
+.score-options label:hover span { background: var(--blue); }
+.score-options input:checked + span { background: #e8f0fc; border-color: #a9bfdc; color: var(--ink); }
+.score-options input:focus-visible + span { outline: 3px solid #386cae; outline-offset: 3px; }
+@media (max-width: 1000px) {
+    .manga-page main { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .manga-personal { max-width: 600px; }
+}
+@media (max-width: 600px) {
+    .details { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    dd + dt { margin-top: 10px; }
+    .rating-actions { flex-wrap: wrap; }
+}

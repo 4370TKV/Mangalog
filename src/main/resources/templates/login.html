@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход и регистрация — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+</head>
+<body class="login-page form-page">
+    <th:block th:replace="~{fragments/header :: header('login')}"></th:block>
+    <main>
+        <h1>Вход и регистрация</h1>
+        <div class="message-space" aria-live="polite">
+            <p th:if="${loginMessage}" th:text="${loginMessage}"></p>
+            <p th:if="${param.error}" class="error">Неверный логин или пароль</p>
+            <p th:if="${param.registered}" class="ok">Регистрация прошла успешно, теперь можно войти</p>
+            <p th:if="${param.logout}" class="ok">Вы вышли из аккаунта</p>
+            <p th:if="${registrationError}" th:text="${registrationError}" class="error"></p>
+        </div>
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">Логин:</label>
+                <input id="username" type="text" name="username" th:value="${username}" required>
+            </div>
+            <div class="field">
+                <label for="password">Пароль:</label>
+                <input id="password" type="password" name="password" required>
+            </div>
+            <div class="actions">
+                <button type="submit">Войти</button>
+                <button type="submit" th:formaction="@{/register}">Зарегистрироваться</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

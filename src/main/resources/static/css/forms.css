@@ -1,0 +1,24 @@
+/* Вход, регистрация и изменение аккаунта */
+.form-page main { padding: 30px; }
+.form-page main > form { width: 100%; max-width: 540px; }
+.form-page .field { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 20px; }
+.form-page .field label { font-weight: 600; }
+.message-space { min-height: 50px; max-width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 10px; margin: 10px 0 20px; }
+.message-space p { margin: 0; }
+.form-page h1 { margin-bottom: 0; }
+#current-password-row { display: none; }
+form:has(#newPassword:not(:placeholder-shown)) #current-password-row { display: grid; }
+.form-page .actions { margin-top: 20px; }
+.login-page main, .account-page main { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 60px; }
+.login-page main > h1, .account-page main > h1 { text-align: center; }
+.login-page .message-space { min-height: 30px; margin: 10px 0 15px; width: min(100%, 620px); text-align: center; font-size: 18px; }
+.login-page main form, .account-page main form { font-size: 20px; }
+.login-page .field { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; }
+.account-page .field { grid-template-columns: 175px minmax(0, 1fr); gap: 10px; }
+.account-page .message-space { min-height: 30px; width: min(100%, 540px); text-align: center; }
+.account-page main form > button { display: flex; margin: 32px auto 0; }
+.login-page .actions { justify-content: center; margin-top: 32px; }
+@media (max-width: 700px) {
+    .form-page main { padding: 30px 20px; }
+    .form-page .field, .login-page .field, .account-page .field { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

@@ -1,0 +1,66 @@
+/* Стабильные колонки не зависят от количества найденных произведений */
+.catalog-page main { flex: 0 0 auto; }
+.results { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 15px; }
+th, td { padding: 15px 10px; vertical-align: top; border-bottom: 1px solid #e0e7f0; overflow-wrap: break-word; word-break: normal; }
+th { background: #edf3fc; font-weight: 600; color: #384e6a; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #f5f8fe; }
+td:first-child a { font-weight: 600; }
+.title-column { width: 20%; }
+.authors-column { width: 14%; }
+.genres-column { width: 17%; }
+.year-column { width: 11%; }
+.status-column { width: 12%; }
+.rating-column { width: 11%; }
+.reading-column { width: 15%; }
+.collection-title-column { width: 20%; }
+.collection-authors-column { width: 16%; }
+.collection-genres-column { width: 17%; }
+.collection-year-column { width: 11%; }
+.collection-status-column { width: 13%; }
+.collection-reading-column { width: 13%; }
+.collection-favorite-column { width: 10%; }
+.recommendation-title-column { width: 17%; }
+.recommendation-authors-column { width: 15%; }
+.recommendation-genres-column { width: 16.5%; }
+.recommendation-year-column { width: 12.5%; }
+.recommendation-status-column { width: 12%; }
+.recommendation-rating-column { width: 10%; }
+.recommendation-matches-column { width: 17%; }
+.recommendations-page .filters { grid-row: 1; }
+.recommendations-page td { padding-block: 12px; }
+.sections, .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.section-link { white-space: nowrap; }
+.section-link[aria-current="page"] { background: var(--blue); border-color: #7e9fc9; font-weight: 600; }
+/* Все панели фильтров начинаются на одной высоте под шапкой */
+.catalog-page main, .collection-page main:has(.filters), .recommendations-page main:has(.filters) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-content: start; align-items: start;
+}
+.catalog-page main > :not(.filters), .collection-page main > :not(.filters), .recommendations-page main > :not(.filters) { grid-column: 1; }
+.collection-page .sections { grid-column: 1; margin: 0; }
+.catalog-page .filters { grid-row: 1; }
+.filters {
+    grid-column: 2; grid-row: 1 / span 4;
+    display: flex; flex-direction: column; gap: 20px;
+    padding: 20px; background: #f5f8fe; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.filters .field { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; }
+.filters label { font-size: 14px; font-weight: 600; color: #384e6a; }
+.filters input, .filters select { font-size: 16px; }
+.filters .actions { width: 100%; flex-direction: column; align-items: stretch; }
+.filters > button, .filters > .reset-button { width: 100%; }
+.results td:nth-child(4), .results td:nth-child(5) { white-space: nowrap; }
+.collection-page main > .empty-message, .recommendations-page main > div:first-child .empty-message { margin-top: 40px; }
+@media (min-width: 1201px) and (max-height: 1000px) {
+    .recommendations-page table { line-height: 1.35; }
+    .recommendations-page td { padding-block: 9px; }
+}
+@media (max-width: 1200px) {
+    .catalog-page main, .collection-page main:has(.filters), .recommendations-page main:has(.filters) { grid-template-columns: minmax(0, 1fr); }
+    .filters { grid-column: 1; grid-row: auto; order: -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .catalog-page .filters { grid-row: auto; }
+    .collection-page .sections { order: -2; }
+    .filters .actions { align-self: end; }
+}
+@media (max-width: 600px) { .filters { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/site.css(v=3)}">
+        <link rel="stylesheet" th:href="@{/css/catalog.css(v=11)}">
+        <link rel="stylesheet" th:href="@{/css/forms.css}">
+        <link rel="stylesheet" th:href="@{/css/manga.css}">
+    </th:block>
+</head>
+<body>
+    <th:block th:fragment="header(activeSection)"
+              th:with="currentUser=${#ctx.getExchange().getPrincipal()}">
+        <header class="page-header">
+            <p class="site-name">Мангалог</p>
+            <p class="account" th:if="${currentUser != null}">
+                <a th:href="@{/account}"
+                   th:attr="aria-current=${activeSection == 'account' ? 'page' : null}">Пользователь: <span th:text="${currentUser.name}"></span></a>
+            </p>
+            <p class="account" th:unless="${currentUser != null}">Гость</p>
+        </header>
+
+        <nav class="navigation" aria-label="Основная навигация">
+            <div class="nav-tabs">
+                <a th:href="${activeSection == 'login' ? '/login/back' : '/catalog'}"
+                   th:attr="aria-current=${activeSection == 'catalog' ? 'page' : null}">Общий каталог</a>
+                <a th:href="@{/collection}"
+                   th:attr="aria-current=${activeSection == 'collection' ? 'page' : null}">Моя коллекция</a>
+                <a th:href="@{/recommendations}"
+                   th:attr="aria-current=${activeSection == 'recommendations' ? 'page' : null}">Рекомендации</a>
+                <a th:if="${currentUser != null and #lists.contains(currentUser.authorities.![authority], 'ROLE_ADMIN')}"
+                   th:href="@{/admin/manga}"
+                   th:attr="aria-current=${activeSection == 'admin' ? 'page' : null}">Управление каталогом</a>
+            </div>
+            <div class="navigation-actions">
+                <a th:if="${currentUser == null}" id="login-link"
+                   th:href="${activeSection == 'login'} ? @{/login} : @{/login(returnTo=${currentPage})}">Войти / Зарегистрироваться</a>
+                <form th:if="${currentUser != null}" th:action="@{/logout}" method="post">
+                    <button type="submit">Выйти</button>
+                </form>
+            </div>
+        </nav>
+    </th:block>
+</body>
+</html>

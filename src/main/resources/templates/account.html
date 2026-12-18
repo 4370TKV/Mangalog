@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Смена логина и пароля — Мангалог</title>
+    <th:block th:replace="~{fragments/header :: styles}"></th:block>
+</head>
+<body class="account-page form-page">
+    <th:block th:replace="~{fragments/header :: header('account')}"></th:block>
+    <main>
+        <h1>Смена логина/пароля</h1>
+        <div class="message-space" aria-live="polite">
+            <p th:if="${accountMessage}" th:text="${accountMessage}" class="ok"></p>
+            <p th:if="${accountError}" th:text="${accountError}" class="error"></p>
+        </div>
+        <form th:action="@{/account/update}" method="post">
+            <div class="field">
+                <label for="newUsername">Новый логин:</label>
+                <input id="newUsername" name="newUsername" type="text" th:value="${currentUsername}" required>
+            </div>
+            <div class="field">
+                <label for="newPassword">Новый пароль:</label>
+                <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder=" ">
+            </div>
+            <div class="field" id="current-password-row">
+                <label for="currentPassword">Текущий пароль:</label>
+                <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password">
+            </div>
+            <button type="submit">Сохранить</button>
+        </form>
+    </main>
+</body>
+</html>
